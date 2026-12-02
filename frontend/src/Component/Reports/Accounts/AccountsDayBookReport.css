@@ -1,0 +1,155 @@
+.daily-tx-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  padding: 6px 10px;
+  box-sizing: border-box;
+}
+
+.daily-tx-header {
+  border-bottom: 2px solid #b3a89b;
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+}
+
+.daily-tx-header h2 {
+  font-size: 13px;
+  font-weight: bold;
+  color: #3b3a30;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.daily-tx-filter-panel {
+  background: #fbf9f5;
+  border: 1px solid #d5cebf;
+  border-radius: 3px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.daily-tx-legend {
+  font-size: 11px;
+  font-weight: bold;
+  color: #555;
+  text-transform: uppercase;
+}
+
+.daily-tx-form-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.daily-tx-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.daily-tx-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2b2b2b;
+}
+
+.daily-tx-input,
+.daily-tx-select {
+  border: 1px solid #b5ad9e;
+  border-radius: 2px;
+  padding: 3px 6px;
+  font-size: 11px;
+  background-color: #fff;
+}
+
+.daily-tx-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.daily-tx-btn {
+  padding: 4px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #999;
+  border-radius: 3px;
+  cursor: pointer;
+  background: #e9e4d9;
+}
+
+.daily-tx-btn-green {
+  background-color: #2e6930;
+  color: white;
+  border-color: #245226;
+}
+
+.daily-tx-btn-green:hover {
+  background-color: #255427;
+}
+
+.daily-tx-btn-red {
+  background-color: #c0392b;
+  color: white;
+  border-color: #962d22;
+}
+
+.daily-tx-btn-red:hover {
+  background-color: #a93226;
+}
+
+/* Grid */
+.daily-tx-grid-area {
+  flex: 1;
+  background: #fff;
+  border: 1px solid #d5cebf;
+  overflow: auto;
+}
+
+.daily-tx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.daily-tx-table th {
+  background: #e6dfd1;
+  color: #2b2b2b;
+  padding: 5px 8px;
+  border: 1px solid #c8c0b0;
+  position: sticky;
+  top: 0;
+  text-align: left;
+  z-index: 1;
+}
+
+.daily-tx-table td {
+  padding: 4px 8px;
+  border: 1px solid #e0d8cc;
+  white-space: nowrap;
+}
+
+.daily-tx-table tr:nth-child(even) {
+  background: #faf8f4;
+}
+
+.daily-tx-table tr:hover {
+  background: #f0eae1;
+}
+
+.daily-tx-status-bar {
+  display: flex;
+  justify-content: space-between;
+  background: #ece6da;
+  border: 1px solid #d5cebf;
+  border-top: none;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: bold;
+}

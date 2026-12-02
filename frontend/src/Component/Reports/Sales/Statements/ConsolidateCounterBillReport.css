@@ -1,0 +1,137 @@
+/* frontend/src/Component/Reports/Sales/Statements/ConsolidateCounterBillReport.css */
+.ccb-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 8px 12px;
+}
+
+.ccb-panel {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+
+.ccb-title {
+  font-weight: 700;
+  font-size: 11px;
+  color: #333;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.ccb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ccb-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ccb-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ccb-label {
+  font-weight: 600;
+  color: #444;
+  min-width: 75px;
+}
+
+.ccb-input,
+.ccb-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.ccb-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.ccb-btn {
+  min-width: 75px;
+  height: 24px;
+  padding: 2px 10px;
+  border: 1px solid #9c9384;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fcfbfa 0%, #ebe7de 100%);
+  color: #111;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.ccb-btn:hover {
+  background: linear-gradient(to bottom, #ffffff 0%, #dfd9cc 100%);
+}
+
+.ccb-btn-grid {
+  color: #0b6828;
+}
+
+.ccb-btn-close {
+  color: #b22222;
+}
+
+/* Grid */
+.ccb-grid-panel {
+  flex: 1;
+  border: 1px solid #c2baa9;
+  background: #fff;
+  overflow: auto;
+  min-height: 280px;
+}
+
+.ccb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.ccb-table th {
+  background: #ebe5d8;
+  border: 1px solid #c8c0b0;
+  padding: 4px 6px;
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.ccb-table td {
+  border: 1px solid #e2dbcb;
+  padding: 3px 6px;
+}
+
+.ccb-table tr:hover {
+  background-color: #f7f3e8;
+}
+
+.ccb-table tr.selected {
+  background-color: #4f79c2;
+  color: #fff;
+}

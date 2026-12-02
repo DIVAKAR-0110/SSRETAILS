@@ -1,0 +1,196 @@
+/* frontend/src/Component/Reports/Sales/SalesApprovalStatementReport.css */
+.statement-rpt-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  overflow-y: auto;
+}
+
+.statement-main-panel {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 12px 16px;
+  max-width: 900px;
+}
+
+.statement-main-title {
+  font-weight: 700;
+  font-size: 11px;
+  color: #333;
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+}
+
+.statement-box {
+  border: 1px solid #dcd7cc;
+  border-radius: 3px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background-color: #faf8f4;
+}
+
+.statement-box-title {
+  font-weight: 700;
+  color: #444;
+  margin-bottom: 8px;
+  font-size: 11px;
+}
+
+/* Two-column filter layout */
+.statement-two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 30px;
+}
+
+.statement-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.statement-field {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.statement-field-range {
+  display: grid;
+  grid-template-columns: 100px 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.statement-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.statement-input,
+.statement-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.statement-input:focus,
+.statement-select:focus {
+  border-color: #3b73b9;
+  outline: none;
+}
+
+.statement-input:disabled,
+.statement-select:disabled {
+  background-color: #eae5dc;
+  color: #888;
+  cursor: not-allowed;
+}
+
+/* Header checkbox matrix */
+.statement-checkbox-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px;
+}
+
+.statement-check-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+
+.statement-check-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  color: #333;
+  cursor: pointer;
+}
+
+.statement-check-label input[type="checkbox"] {
+  cursor: pointer;
+}
+
+/* Bottom Action Buttons */
+.statement-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.statement-btn {
+  min-width: 85px;
+  height: 26px;
+  padding: 2px 14px;
+  border: 1px solid #9c9384;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fcfbfa 0%, #ebe7de 100%);
+  color: #111;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.statement-btn:hover {
+  background: linear-gradient(to bottom, #ffffff 0%, #dfd9cc 100%);
+}
+
+.statement-btn-print {
+  color: #0b6828;
+}
+
+.statement-btn-close {
+  color: #b22222;
+}
+
+/* Statement Results Preview Table */
+.statement-result-table-box {
+  margin-top: 14px;
+  border: 1px solid #c2baa9;
+  background: #fff;
+  max-height: 250px;
+  overflow: auto;
+}
+
+.statement-result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.statement-result-table th {
+  background: #ebe5d8;
+  border: 1px solid #c8c0b0;
+  padding: 4px 6px;
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.statement-result-table td {
+  border: 1px solid #e2dbcb;
+  padding: 3px 6px;
+}
+
+.statement-result-table tr:hover {
+  background-color: #f7f3e8;
+}

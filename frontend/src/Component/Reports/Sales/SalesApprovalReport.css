@@ -1,0 +1,187 @@
+/* frontend/src/Component/Reports/Sales/SalesApprovalReport.css */
+.sales-approval-rpt-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 8px 12px;
+}
+
+.sar-filter-box {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+
+.sar-title {
+  font-weight: 700;
+  font-size: 11px;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.sar-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sar-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sar-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sar-label {
+  font-weight: 600;
+  color: #444;
+  min-width: 65px;
+}
+
+.sar-input,
+.sar-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.sar-input:focus,
+.sar-select:focus {
+  border-color: #3b73b9;
+  outline: none;
+}
+
+.sar-input[readonly],
+.sar-select:disabled {
+  background-color: #eae5dc;
+  color: #777;
+}
+
+.sar-checkboxes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: 8px;
+}
+
+.sar-check-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.sar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.sar-btn {
+  min-width: 75px;
+  height: 24px;
+  padding: 2px 10px;
+  border: 1px solid #9c9384;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fcfbfa 0%, #ebe7de 100%);
+  color: #111;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.sar-btn:hover {
+  background: linear-gradient(to bottom, #ffffff 0%, #dfd9cc 100%);
+}
+
+.sar-btn-grid {
+  color: #0b6828;
+}
+
+.sar-btn-close {
+  color: #b22222;
+}
+
+/* Data Grid */
+.sar-grid-panel {
+  flex: 1;
+  border: 1px solid #c2baa9;
+  background: #fff;
+  overflow: auto;
+  min-height: 280px;
+}
+
+.sar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.sar-table th {
+  background: #ebe5d8;
+  border: 1px solid #c8c0b0;
+  padding: 4px 6px;
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.sar-table td {
+  border: 1px solid #e2dbcb;
+  padding: 3px 6px;
+}
+
+.sar-table tr:hover {
+  background-color: #f7f3e8;
+}
+
+.sar-table tr.selected {
+  background-color: #4f79c2;
+  color: #fff;
+}
+
+/* Summary Footer */
+.sar-footer {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px;
+}
+
+.sar-shortcut-bar {
+  color: #0000cd;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.sar-totals-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 700;
+  color: #222;
+  font-size: 12px;
+}

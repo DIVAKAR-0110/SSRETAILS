@@ -1,0 +1,163 @@
+/* SupplierPaymentReport.css - WinForms desktop ERP theme */
+.pay-report-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.pay-report-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d5cebf;
+  background-color: #fbf9f5;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.pay-header-title {
+  font-weight: bold;
+  font-size: 11px;
+  color: #333;
+  padding: 4px 6px;
+  letter-spacing: 0.5px;
+}
+
+.pay-filter-box {
+  border: 1px solid #d5cebf;
+  margin: 4px 8px;
+  padding: 6px 10px;
+  background-color: #fbf9f5;
+}
+
+.pay-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.pay-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pay-label {
+  font-size: 11px;
+  color: #333;
+  white-space: nowrap;
+}
+
+.pay-input {
+  height: 20px;
+  border: 1px solid #7f9db9;
+  background-color: #fff;
+  padding: 0 4px;
+  font-size: 11px;
+  outline: none;
+}
+
+.pay-select {
+  height: 22px;
+  border: 1px solid #7f9db9;
+  background-color: #fff;
+  font-size: 11px;
+  outline: none;
+}
+
+.pay-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.pay-btn {
+  height: 22px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 2px;
+  outline: none;
+  border: 1px solid #999;
+  background: linear-gradient(to bottom, #ffffff, #e1ded4);
+}
+
+.pay-btn-green {
+  border-color: #2e6930;
+  color: #2e6930;
+}
+
+.pay-btn-red {
+  border-color: #c0392b;
+  color: #c0392b;
+}
+
+.pay-btn:hover {
+  filter: brightness(0.95);
+}
+
+.pay-grid-wrapper {
+  flex: 1;
+  border: 1px solid #d5cebf;
+  margin: 4px 8px;
+  background-color: #fff;
+  overflow: auto;
+}
+
+.pay-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.pay-table th {
+  background: linear-gradient(to bottom, #f2eee4, #e5dec9);
+  border: 1px solid #c8bead;
+  padding: 4px 6px;
+  font-weight: 600;
+  color: #333;
+  text-align: left;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.pay-table td {
+  border: 1px solid #e5dec9;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.pay-table tr.selected {
+  background-color: #a0c5e8 !important;
+  color: #000;
+}
+
+.pay-table tr:hover:not(.selected) {
+  background-color: #f7f3e8;
+}
+
+.pay-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background-color: #f7f4ed;
+  border-top: 1px solid #d5cebf;
+}
+
+.pay-footer-shortcuts {
+  font-weight: bold;
+  color: #0000cd;
+  font-size: 11px;
+}

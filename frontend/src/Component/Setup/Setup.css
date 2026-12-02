@@ -1,0 +1,166 @@
+/* Setup.css - Scoped Classic WinForms Desktop ERP Theme for Setup Screens */
+
+.setup-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.setup-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: #3b3a30;
+  text-transform: uppercase;
+  padding: 2px 2px 6px 2px;
+  border-bottom: 1px solid #d5cebf;
+  margin-bottom: 10px;
+}
+
+.setup-group {
+  border: 1px solid #d0c8b8;
+  background-color: #fbf9f5;
+  padding: 12px 10px 8px 10px;
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.setup-group-title {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  background-color: #fbf9f5;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #4a4538;
+  text-transform: uppercase;
+}
+
+.setup-row {
+  display: grid;
+  grid-template-columns: 125px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.setup-input,
+.setup-select {
+  width: 100%;
+  height: 22px;
+  border: 1px solid #b8b0a0;
+  background-color: #fff;
+  padding: 1px 6px;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.setup-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.setup-btn-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setup-btn {
+  min-width: 84px;
+  height: 24px;
+  padding: 2px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #aca392;
+  border-radius: 3px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #ffffff 0%, #eae4d7 100%);
+}
+
+.setup-btn-green {
+  color: #2e6930;
+  border-color: #9bb89d;
+}
+
+.setup-btn-green:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f3faf3 0%, #dcecd9 100%);
+  border-color: #2e6930;
+}
+
+.setup-btn-red {
+  color: #c0392b;
+  border-color: #d6a49f;
+}
+
+.setup-btn-red:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fdf3f2 0%, #f5d8d5 100%);
+  border-color: #c0392b;
+}
+
+.setup-grid-wrap {
+  flex: 1;
+  border: 1px solid #9e9686;
+  background-color: #fff;
+  overflow: auto;
+  min-height: 160px;
+}
+
+.setup-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.setup-table th {
+  background: linear-gradient(180deg, #f5f1e8 0%, #e5decb 100%);
+  border-right: 1px solid #c8c0b0;
+  border-bottom: 1px solid #b5ad9e;
+  padding: 5px 7px;
+  text-align: left;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.setup-table td {
+  border-right: 1px solid #e5dfd2;
+  border-bottom: 1px solid #ebe6dc;
+  padding: 3px 6px;
+}
+
+.setup-row-num {
+  width: 30px;
+  text-align: center;
+  background-color: #f3efe6;
+  color: #444;
+  font-weight: 600;
+}
+
+.setup-status-msg {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2e6930;
+  padding: 2px 4px;
+}
+
+.setup-date-preview {
+  background-color: #fffcd6;
+  border: 1px solid #d5cebf;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 4px;
+}

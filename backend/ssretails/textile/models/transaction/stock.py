@@ -275,6 +275,17 @@ class ExportSetupMas(models.Model):
     export_to = models.CharField(db_column='ExportTo', max_length=1, default='A')
     export_file_path = models.CharField(db_column='ExportFilePath', max_length=300, blank=True, null=True)
     export_file_type = models.CharField(db_column='ExportFileType', max_length=1, blank=True, null=True)
+    include_settlement_disc = models.BooleanField(db_column='IncludeSettlementDisc', default=False)
+    include_acc_master = models.BooleanField(db_column='IncludeAccMaster', default=False)
+    allow_import_purchase = models.BooleanField(db_column='AllowImportPurchase', default=False)
+    sales_acc_head_code = models.IntegerField(db_column='SalesAccHeadCode', default=0)
+    cash_acc_head_code = models.IntegerField(db_column='CashAccHeadCode', default=0)
+    card_acc_head_code = models.IntegerField(db_column='CardAccHeadcode', default=0)
+    card_commission_acc_head_code = models.IntegerField(db_column='CardCommisionAccHeadCode', default=0)
+    allow_group_supplier_payment = models.BooleanField(db_column='AllowGroupSupplierPayment', default=False)
+    bank_commission_head_code = models.IntegerField(db_column='BankCommissionHeadCode', default=0)
+    round_off_head_code = models.IntegerField(db_column='RoundOffHeadCode', default=0)
+    display_ref_entry_no = models.BooleanField(db_column='DisplayRefEntryNo', default=False)
 
     class Meta:
         managed = False
@@ -282,3 +293,28 @@ class ExportSetupMas(models.Model):
 
     def __str__(self):
         return f"ExportSetup Code {self.code}"
+
+
+class TransStkInwrdVerificationMas(models.Model):
+    entry_id = models.CharField(db_column='EntryID', max_length=20, primary_key=True)
+    entry_no = models.CharField(db_column='EntryNO', max_length=20)
+    entry_date = models.DateTimeField(db_column='EntryDate')
+    inward_entry_id = models.CharField(db_column='InwardEntryID', max_length=20, blank=True, null=True)
+    location_code = models.IntegerField(db_column='LocationCode')
+    from_location_code = models.IntegerField(db_column='FromLocationCode')
+    total_qty = models.DecimalField(db_column='TotalQty', max_digits=18, decimal_places=2, default=0)
+    total_mtrs = models.DecimalField(db_column='TotalMtrs', max_digits=18, decimal_places=2, default=0)
+    user_code = models.IntegerField(db_column='UserCode', default=0)
+    user_entry_date_time = models.DateTimeField(db_column='UserEntryDateTime', auto_now_add=True)
+    system_name = models.CharField(db_column='SystemName', max_length=25, blank=True, null=True)
+    remarks = models.CharField(db_column='Remarks', max_length=200, blank=True, null=True)
+    cancel = models.IntegerField(db_column='Cancel', default=0)
+    canceled_user = models.IntegerField(db_column='CanceledUser', default=0)
+
+    class Meta:
+        managed = False
+        db_table = 'Trans_StkInwrd_Verification_Mas'
+
+    def __str__(self):
+        return f"StkInwrdVer {self.entry_no}"
+

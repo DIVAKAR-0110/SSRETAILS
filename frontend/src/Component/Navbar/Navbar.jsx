@@ -4,7 +4,7 @@ import { TOP_MENUS } from "./menuConfig";
 import "./Navbar.css";
 
 // Recursive Menu Item Component for arbitrary submenu depth
-function MenuItem({ item, onLeafClick }) {
+function MenuItem({ item, currentSkin, onLeafClick }) {
   // 1. Plain string item -> leaf
   if (typeof item === "string") {
     return (
@@ -22,19 +22,22 @@ function MenuItem({ item, onLeafClick }) {
 
   // 2. Object item
   const hasSub = Boolean(item.hasSubmenu && item.items && item.items.length > 0);
-  const label = item.label;
+  const label = item.key === "skin_menu" ? `Skin: ${currentSkin}` : item.label;
   const target = item.target || label;
+  const isSelectedSkin = Boolean(item.target && item.target === `skin:${currentSkin}`);
 
   if (!hasSub) {
     return (
       <div
-        className="erp-menu-row leaf-row"
+        className={`erp-menu-row leaf-row ${isSelectedSkin ? "selected-skin" : ""}`}
         onClick={(e) => {
           e.stopPropagation();
           onLeafClick(target);
         }}
       >
-        <span className="row-label">{label}</span>
+        <span className="row-label">
+          {isSelectedSkin ? `✓ ${label}` : label}
+        </span>
       </div>
     );
   }
@@ -51,6 +54,7 @@ function MenuItem({ item, onLeafClick }) {
           <MenuItem
             key={typeof subItem === "string" ? subItem : subItem.label || idx}
             item={subItem}
+            currentSkin={currentSkin}
             onLeafClick={onLeafClick}
           />
         ))}
@@ -59,7 +63,7 @@ function MenuItem({ item, onLeafClick }) {
   );
 }
 
-export default function Navbar({ onNavigate, onLogout }) {
+export default function Navbar({ onNavigate, onLogout, onCloseAll, currentSkin = "Caramel", onSelectSkin }) {
   const [openTop, setOpenTop] = useState(null); // e.g. "master"
   const navRef = useRef(null);
 
@@ -80,8 +84,16 @@ export default function Navbar({ onNavigate, onLogout }) {
 
   const handleLeafClick = (label) => {
     setOpenTop(null);
-    if (label === "Log Off" || label === "Exit Application") {
+    if (label === "Log Off" || label === "Logoff" || label === "Exit" || label === "Exit Application") {
       if (onLogout) onLogout();
+      return;
+    }
+    if (label === "Close All") {
+      if (onCloseAll) onCloseAll();
+      return;
+    }
+    if (typeof label === "string" && label.startsWith("skin:")) {
+      if (onSelectSkin) onSelectSkin(label.slice(5));
       return;
     }
     if (onNavigate) {
@@ -117,6 +129,7 @@ export default function Navbar({ onNavigate, onLogout }) {
                       <MenuItem
                         key={typeof item === "string" ? item : item.label || idx}
                         item={item}
+                        currentSkin={currentSkin}
                         onLeafClick={handleLeafClick}
                       />
                     ))}

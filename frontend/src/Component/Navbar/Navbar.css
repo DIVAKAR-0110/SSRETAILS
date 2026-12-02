@@ -58,7 +58,7 @@
   background: transparent;
   border: 1px solid transparent;
   font-size: 0.83rem;
-  font-weight: 500;
+  font-weight: 600;
   color: #2b2b2b;
   cursor: pointer;
   border-radius: 2px;
@@ -104,7 +104,7 @@
 }
 
 /* On hover of parent item, display its flyout submenu */
-.erp-menu-row.parent-row:hover > .erp-dropdown-menu.flyout {
+.erp-menu-row.parent-row:hover>.erp-dropdown-menu.flyout {
   display: block;
 }
 
@@ -119,15 +119,18 @@
 .erp-dropdown-menu.scrollable::-webkit-scrollbar {
   width: 12px;
 }
+
 .erp-dropdown-menu.scrollable::-webkit-scrollbar-track {
   background: #f1ede4;
   border-left: 1px solid #d4c8b8;
 }
+
 .erp-dropdown-menu.scrollable::-webkit-scrollbar-thumb {
   background: #c2b49f;
   border: 2px solid #f1ede4;
   border-radius: 4px;
 }
+
 .erp-dropdown-menu.scrollable::-webkit-scrollbar-thumb:hover {
   background: #9d8b72;
 }
@@ -138,8 +141,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 14px 5px 16px;
-  font-size: 0.81rem;
+  padding: 3px 14px 5px 16px;
+  font-size: 11px;
   color: #222222;
   cursor: pointer;
   white-space: nowrap;
@@ -166,4 +169,10 @@
   background: linear-gradient(180deg, #ffe99e 0%, #fed263 100%);
   color: #000;
   font-weight: 500;
+}
+
+.erp-menu-row.selected-skin {
+  font-weight: 700;
+  background-color: #fff6dc;
+  color: #5c3a00;
 }

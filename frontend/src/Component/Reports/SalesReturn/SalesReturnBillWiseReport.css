@@ -1,0 +1,29 @@
+/* SalesReturnBillWiseReport.css */
+@import "../STN/StockTransferReport.css";
+
+.sr-options-box {
+  border: 1px solid #d5cebf;
+  padding: 4px 8px;
+  background-color: #fbf9f5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sr-canceled-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.sr-color-square {
+  width: 18px;
+  height: 14px;
+  background-color: #ffc0cb;
+  border: 1px solid #d5cebf;
+}
+
+.sr-row-canceled {
+  background-color: #ffe6e6 !important;
+}

@@ -1,0 +1,281 @@
+/* frontend/src/Component/Transaction/Sales/SalesInvoice.css */
+.sinv-root {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  box-sizing: border-box;
+  padding: 4px;
+  user-select: none;
+  overflow: hidden;
+}
+
+/* Left Sidebar */
+.sinv-sidebar {
+  width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-right: 6px;
+}
+
+.sinv-fieldset {
+  border: 1px solid #dcd7ce;
+  background-color: #fcfbfa;
+  border-radius: 2px;
+  padding: 6px 8px;
+}
+
+.sinv-legend {
+  font-weight: 700;
+  color: #333;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+.sinv-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  gap: 4px;
+}
+
+.sinv-field-row label {
+  font-weight: 600;
+  color: #333;
+  font-size: 11px;
+  white-space: nowrap;
+  width: 65px;
+}
+
+.sinv-input,
+.sinv-select {
+  border: 1px solid #b8b3a9;
+  background-color: #fff;
+  padding: 1px 4px;
+  font-size: 11px;
+  height: 20px;
+  box-sizing: border-box;
+  flex: 1;
+}
+
+.sinv-input:focus,
+.sinv-select:focus {
+  border-color: #0066cc;
+  outline: none;
+}
+
+.sinv-textarea {
+  border: 1px solid #b8b3a9;
+  background-color: #fff;
+  padding: 2px 4px;
+  font-size: 11px;
+  font-family: inherit;
+  resize: none;
+  height: 48px;
+  flex: 1;
+}
+
+/* Right Main Area */
+.sinv-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sinv-main-box {
+  border: 1px solid #dcd7ce;
+  background-color: #fcfbfa;
+  border-radius: 2px;
+  padding: 4px 8px;
+  margin-bottom: 4px;
+}
+
+.sinv-main-title {
+  font-weight: 700;
+  color: #333;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.sinv-header-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sinv-invoice-heading {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111;
+  letter-spacing: 0.5px;
+}
+
+.sinv-header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sinv-header-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sinv-header-item label {
+  font-weight: 600;
+  color: #333;
+}
+
+.sinv-summary-wrap {
+  border: 1px solid #c8c3b9;
+  background: #fff;
+  border-radius: 2px;
+  width: 240px;
+}
+
+.sinv-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.sinv-summary-table th {
+  background: linear-gradient(180deg, #f7f4ed 0%, #e2ded5 100%);
+  border: 1px solid #c8c3b9;
+  padding: 2px 4px;
+  font-weight: 600;
+  color: #222;
+  text-align: left;
+}
+
+.sinv-summary-table td {
+  border: 1px solid #e2ded5;
+  padding: 2px 4px;
+}
+
+/* 10-Column Billing Grid */
+.sinv-grid-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dcd7ce;
+  background-color: #fff;
+  overflow: auto;
+  min-height: 220px;
+}
+
+.sinv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.sinv-table th {
+  background: linear-gradient(180deg, #f7f4ed 0%, #e2ded5 100%);
+  border: 1px solid #c8c3b9;
+  padding: 3px 6px;
+  font-weight: 600;
+  color: #222;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sinv-table td {
+  border: 1px solid #e2ded5;
+  padding: 2px 4px;
+  color: #111;
+  white-space: nowrap;
+}
+
+.sinv-table tr.selected {
+  background-color: #5c82d6 !important;
+  color: #fff !important;
+}
+
+.sinv-table tr.selected td {
+  color: #fff !important;
+}
+
+.sinv-table tr.selected input {
+  background-color: #ffffff;
+  color: #000;
+}
+
+.sinv-grid-footer {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  border-top: 1px solid #c8c3b9;
+  background: #ede8de;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 10px;
+}
+
+/* Bottom Bar */
+.sinv-bottom-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  gap: 12px;
+}
+
+.sinv-big-display {
+  font-size: 42px;
+  font-weight: 800;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #111;
+  line-height: 1;
+  min-width: 130px;
+  padding-left: 6px;
+}
+
+.sinv-bottom-controls {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sinv-bottom-controls label {
+  font-weight: 600;
+  color: #333;
+}
+
+.sinv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e2d8 100%);
+  border: 1px solid #9c9689;
+  border-radius: 2px;
+  padding: 3px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  height: 22px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 1px rgba(0,0,0,0.15);
+}
+
+.sinv-btn:hover {
+  background: linear-gradient(180deg, #f0f7fc 0%, #d5e6f5 100%);
+  border-color: #3388cc;
+}
+
+.sinv-btn-ok {
+  color: #005500;
+}
+
+.sinv-btn-close {
+  color: #990000;
+}

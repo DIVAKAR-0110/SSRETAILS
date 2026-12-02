@@ -1,0 +1,106 @@
+/* ManualVoucherBillCopyReport.css - WinForms desktop ERP styling */
+.mvbc-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  padding: 8px;
+  box-sizing: border-box;
+  align-items: flex-start;
+}
+
+.mvbc-fieldset {
+  width: 480px;
+  border: 1px solid #d5cebf;
+  background-color: #fbf9f5;
+  padding: 12px 20px;
+  box-sizing: border-box;
+}
+
+.mvbc-form-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.mvbc-form-row label {
+  width: 120px;
+  font-weight: 500;
+}
+
+.mvbc-form-row input[type="date"],
+.mvbc-form-row select {
+  flex: 1;
+  height: 22px;
+  border: 1px solid #a09d96;
+  background-color: #fff;
+  padding: 1px 4px;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.mvbc-btn-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 8px;
+}
+
+.mvbc-btn {
+  height: 24px;
+  min-width: 75px;
+  font-size: 11px;
+  font-weight: bold;
+  border: 1px solid #7f7c74;
+  border-radius: 3px;
+  cursor: pointer;
+  background: linear-gradient(to bottom, #fcfcfc, #e0ded8);
+}
+
+.mvbc-btn-view {
+  color: #2e6930;
+}
+
+.mvbc-btn-print {
+  color: #333;
+}
+
+.mvbc-btn-close {
+  color: #c0392b;
+}
+
+.mvbc-slip-preview {
+  margin-top: 16px;
+  width: 320px;
+  background-color: #fff;
+  border: 1px dashed #777;
+  padding: 12px;
+  font-family: monospace;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.mvbc-slip-header {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.mvbc-slip-header h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.mvbc-slip-header p {
+  margin: 2px 0;
+  font-size: 11px;
+}
+
+.mvbc-slip-line {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0;
+  font-size: 11px;
+}

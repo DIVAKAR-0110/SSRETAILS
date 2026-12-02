@@ -1,0 +1,51 @@
+from rest_framework import serializers
+
+
+class StockStatementFilterSerializer(serializers.Serializer):
+    profit_mark_up = serializers.BooleanField(default=False)
+    profit_mark_down = serializers.BooleanField(default=False)
+    profit_filter = serializers.BooleanField(default=False)
+
+    location_code = serializers.IntegerField(required=False, allow_null=True)
+    company_code = serializers.IntegerField(required=False, allow_null=True)
+    item_type_code = serializers.IntegerField(required=False, allow_null=True)
+    item_code = serializers.IntegerField(required=False, allow_null=True)
+    supplier_code = serializers.IntegerField(required=False, allow_null=True)
+    tax_type_code = serializers.IntegerField(required=False, allow_null=True)
+    brand_code = serializers.IntegerField(required=False, allow_null=True)
+    type_code = serializers.IntegerField(required=False, allow_null=True)
+    style_code = serializers.IntegerField(required=False, allow_null=True)
+    pattern_code = serializers.IntegerField(required=False, allow_null=True)
+    color_code = serializers.IntegerField(required=False, allow_null=True)
+    hsn_code = serializers.IntegerField(required=False, allow_null=True)
+    floor_code = serializers.IntegerField(required=False, allow_null=True)
+
+    section_code = serializers.IntegerField(required=False, allow_null=True)
+    section_group_code = serializers.IntegerField(required=False, allow_null=True)
+    size_order_code = serializers.IntegerField(required=False, allow_null=True)
+    supplier_city_code = serializers.IntegerField(required=False, allow_null=True)
+    supplier_group_code = serializers.IntegerField(required=False, allow_null=True)
+    agent_code = serializers.IntegerField(required=False, allow_null=True)
+    invoice_no = serializers.CharField(max_length=50, required=False, allow_blank=True, default="")
+    design_no = serializers.CharField(max_length=50, required=False, allow_blank=True, default="")
+
+    cp_from = serializers.DecimalField(max_digits=18, decimal_places=5, required=False, allow_null=True)
+    cp_to = serializers.DecimalField(max_digits=18, decimal_places=5, required=False, allow_null=True)
+    sp_from = serializers.DecimalField(max_digits=18, decimal_places=5, required=False, allow_null=True)
+    sp_to = serializers.DecimalField(max_digits=18, decimal_places=5, required=False, allow_null=True)
+    age_days_from = serializers.IntegerField(required=False, allow_null=True)
+    age_days_to = serializers.IntegerField(required=False, allow_null=True)
+    c_qty_from = serializers.DecimalField(max_digits=18, decimal_places=5, required=False, allow_null=True)
+    c_qty_to = serializers.DecimalField(max_digits=18, decimal_places=5, required=False, allow_null=True)
+
+    purchase_from_enabled = serializers.BooleanField(default=False)
+    purchase_from_date = serializers.DateField(required=False, allow_null=True)
+    purchase_to_enabled = serializers.BooleanField(default=False)
+    purchase_to_date = serializers.DateField(required=False, allow_null=True)
+
+    headers = serializers.ListField(child=serializers.CharField(max_length=50), required=False, default=list)
+    qty_options = serializers.ListField(child=serializers.CharField(max_length=50), required=False, default=list)
+    inward_options = serializers.ListField(child=serializers.CharField(max_length=50), required=False, default=list)
+    outward_options = serializers.ListField(child=serializers.CharField(max_length=50), required=False, default=list)
+    rate_options = serializers.ListField(child=serializers.CharField(max_length=50), required=False, default=list)
+    file_name = serializers.CharField(max_length=150, required=False, allow_blank=True, default="StockReport")

@@ -252,9 +252,24 @@
   border-collapse: collapse;
   font-size: 0.82rem;
   table-layout: auto;
+  display: table !important;
+}
+
+.erp-grid thead {
+  display: table-header-group !important;
+}
+
+.erp-grid tbody {
+  display: table-row-group !important;
+}
+
+.erp-grid tr,
+.erp-grid tr.erp-row {
+  display: table-row !important;
 }
 
 .erp-grid th {
+  display: table-cell !important;
   position: sticky;
   top: 0;
   background: linear-gradient(180deg, #f7efe4 0%, #e8ddce 100%);
@@ -279,6 +294,7 @@
 }
 
 .erp-grid td {
+  display: table-cell !important;
   padding: 4px 8px;
   border-right: 1px solid #e8e3dc;
   border-bottom: 1px solid #ede8e1;

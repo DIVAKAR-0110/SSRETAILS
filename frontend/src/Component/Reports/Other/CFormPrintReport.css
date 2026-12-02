@@ -1,0 +1,162 @@
+.cform-print-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  padding: 6px 10px;
+  box-sizing: border-box;
+}
+
+.cform-print-header {
+  border-bottom: 2px solid #b3a89b;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+.cform-print-header h2 {
+  font-size: 13px;
+  font-weight: bold;
+  color: #3b3a30;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.cform-print-filter-panel {
+  background: #fbf9f5;
+  border: 1px solid #d5cebf;
+  border-radius: 3px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cform-print-form-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cform-print-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cform-print-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2b2b2b;
+}
+
+.cform-print-input,
+.cform-print-select {
+  border: 1px solid #b5ad9e;
+  border-radius: 2px;
+  padding: 3px 6px;
+  font-size: 11px;
+  background-color: #fff;
+}
+
+.cform-print-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cform-print-btn {
+  padding: 4px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #999;
+  border-radius: 3px;
+  cursor: pointer;
+  background: #e9e4d9;
+}
+
+.cform-print-btn-green {
+  background-color: #2e6930;
+  color: white;
+  border-color: #245226;
+}
+
+.cform-print-btn-green:hover {
+  background-color: #255427;
+}
+
+.cform-print-btn-red {
+  background-color: #c0392b;
+  color: white;
+  border-color: #962d22;
+}
+
+.cform-print-btn-red:hover {
+  background-color: #a93226;
+}
+
+/* Certificate Preview */
+.cform-certificate-area {
+  flex: 1;
+  background: #fff;
+  border: 1px solid #d5cebf;
+  padding: 16px;
+  overflow: auto;
+}
+
+.cform-certificate-box {
+  max-width: 650px;
+  margin: 0 auto;
+  border: 2px dashed #998a76;
+  padding: 20px;
+  background: #fffdf9;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.08);
+}
+
+.cert-header {
+  text-align: center;
+  border-bottom: 2px solid #555;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+.cert-header h3 {
+  margin: 0;
+  font-size: 14px;
+  text-transform: uppercase;
+  color: #222;
+}
+
+.cert-header p {
+  margin: 4px 0 0 0;
+  font-size: 11px;
+  color: #666;
+}
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px 12px;
+  font-size: 11px;
+  margin-bottom: 16px;
+}
+
+.cert-grid-label {
+  font-weight: bold;
+  color: #444;
+}
+
+.cert-grid-val {
+  color: #111;
+}
+
+.cert-footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  border-top: 1px solid #ccc;
+  padding-top: 12px;
+}

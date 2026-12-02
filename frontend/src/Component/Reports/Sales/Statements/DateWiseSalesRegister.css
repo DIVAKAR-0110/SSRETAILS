@@ -1,0 +1,122 @@
+/* frontend/src/Component/Reports/Sales/Statements/DateWiseSalesRegister.css */
+.dwsr-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 10px 14px;
+}
+
+.dwsr-panel {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 14px 20px;
+  max-width: 500px;
+}
+
+.dwsr-title {
+  font-weight: 700;
+  font-size: 11px;
+  color: #333;
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+}
+
+.dwsr-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dwsr-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.dwsr-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.dwsr-input,
+.dwsr-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.dwsr-file-row {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.dwsr-btn-browse {
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid #b8b1a2;
+  background: #eeeae0;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.dwsr-checkboxes {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+  padding-left: 88px;
+}
+
+.dwsr-check-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.dwsr-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 14px;
+  padding-left: 88px;
+}
+
+.dwsr-btn {
+  min-width: 75px;
+  height: 24px;
+  padding: 2px 14px;
+  border: 1px solid #9c9384;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fcfbfa 0%, #ebe7de 100%);
+  color: #111;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.dwsr-btn:hover {
+  background: linear-gradient(to bottom, #ffffff 0%, #dfd9cc 100%);
+}
+
+.dwsr-btn-save {
+  color: #0b6828;
+}
+
+.dwsr-btn-close {
+  color: #b22222;
+}

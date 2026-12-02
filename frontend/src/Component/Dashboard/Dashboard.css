@@ -190,3 +190,52 @@
   margin-top: 6px;
   font-weight: 500;
 }
+
+
+/* Selected Skin visual themes via data-skin attribute */
+.dash-root[data-skin="Blue"] .erp-menubar,
+.dash-root[data-skin="Office 2007 Blue"] .erp-menubar,
+.dash-root[data-skin="Glass Oceans"] .erp-menubar,
+.dash-root[data-skin="Liquid Sky"] .erp-menubar {
+  background: linear-gradient(180deg, #e8f1fb 0%, #c6dcf7 100%);
+  border-bottom-color: #93b5e1;
+}
+
+.dash-root[data-skin="Black"] .erp-menubar,
+.dash-root[data-skin="Office 2007 Black"] .erp-menubar,
+.dash-root[data-skin="The Asphalt World"] .erp-menubar {
+  background: linear-gradient(180deg, #4b4f56 0%, #2b2e33 100%);
+  border-bottom-color: #1c1e22;
+}
+.dash-root[data-skin="Black"] .erp-menu-btn,
+.dash-root[data-skin="Office 2007 Black"] .erp-menu-btn,
+.dash-root[data-skin="The Asphalt World"] .erp-menu-btn,
+.dash-root[data-skin="Black"] .erp-menu-exit-btn,
+.dash-root[data-skin="Office 2007 Black"] .erp-menu-exit-btn,
+.dash-root[data-skin="The Asphalt World"] .erp-menu-exit-btn {
+  color: #f3f4f6;
+}
+
+.dash-root[data-skin="Coffee"] .erp-menubar {
+  background: linear-gradient(180deg, #ece0d1 0%, #c8ad8d 100%);
+  border-bottom-color: #9c7b56;
+}
+
+.dash-root[data-skin="Office 2007 Green"] .erp-menubar,
+.dash-root[data-skin="McSkin"] .erp-menubar {
+  background: linear-gradient(180deg, #e9f5e6 0%, #c7e2c0 100%);
+  border-bottom-color: #92be87;
+}
+
+.dash-root[data-skin="Valentine"] .erp-menubar,
+.dash-root[data-skin="Office 2007 Pink"] .erp-menubar {
+  background: linear-gradient(180deg, #fcebf1 0%, #f3c8d8 100%);
+  border-bottom-color: #d896af;
+}
+
+.dash-root[data-skin="Office 2007 Silver"] .erp-menubar,
+.dash-root[data-skin="London Liquid Sky"] .erp-menubar,
+.dash-root[data-skin="Stardust"] .erp-menubar {
+  background: linear-gradient(180deg, #f3f5f8 0%, #d4dae3 100%);
+  border-bottom-color: #aeb7c4;
+}

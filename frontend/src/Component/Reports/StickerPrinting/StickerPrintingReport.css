@@ -1,0 +1,69 @@
+/* StickerPrintingReport.css - Sticker Printing WinForms styling */
+@import "../STN/StockTransferReport.css";
+
+.sticker-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.sticker-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d5cebf;
+  background-color: #fbf9f5;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.sticker-order-box {
+  border: 1px solid #d5cebf;
+  padding: 6px 10px;
+  margin-top: 6px;
+  background-color: #fcfbfa;
+}
+
+.sticker-order-title {
+  font-size: 10px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #444;
+}
+
+.sticker-btn-sticker {
+  background: linear-gradient(to bottom, #f0f7f0, #d9ecd9);
+  color: #1e6b20;
+  border-color: #2e6930;
+  height: 24px;
+  padding: 0 16px;
+  font-weight: 600;
+}
+.sticker-btn-sticker:hover {
+  background: linear-gradient(to bottom, #d9ecd9, #c1e2c1);
+}
+
+.sticker-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  background: #ede8dc;
+  border-top: 1px solid #d5cebf;
+}
+
+.sticker-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sticker-footer-right {
+  display: flex;
+  gap: 8px;
+}

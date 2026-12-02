@@ -1,0 +1,222 @@
+/* StockTransferReport.css - WinForms desktop ERP styling */
+.stn-report-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.stn-report-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d5cebf;
+  background-color: #fbf9f5;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.stn-header-title {
+  font-weight: bold;
+  font-size: 11px;
+  color: #333;
+  padding: 4px 6px;
+  letter-spacing: 0.5px;
+}
+
+.stn-filter-box {
+  border: 1px solid #d5cebf;
+  margin: 4px 8px;
+  padding: 6px 10px;
+  background-color: #fbf9f5;
+}
+
+.stn-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.stn-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stn-label {
+  font-size: 11px;
+  color: #333;
+  white-space: nowrap;
+}
+
+.stn-input {
+  height: 20px;
+  border: 1px solid #7f9db9;
+  background-color: #fff;
+  padding: 0 4px;
+  font-size: 11px;
+  outline: none;
+}
+
+.stn-select {
+  height: 22px;
+  border: 1px solid #7f9db9;
+  background-color: #fff;
+  font-size: 11px;
+  outline: none;
+  min-width: 140px;
+}
+
+.stn-radio-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #d5cebf;
+  padding: 2px 8px;
+  background-color: #fcfbfa;
+}
+
+.stn-checkbox-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed #d5cebf;
+}
+
+.stn-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.stn-btn {
+  height: 24px;
+  padding: 0 12px;
+  border: 1px solid #707070;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stn-btn-grid {
+  background: linear-gradient(to bottom, #f0f7f0, #d9ecd9);
+  color: #1e6b20;
+  border-color: #2e6930;
+}
+.stn-btn-grid:hover {
+  background: linear-gradient(to bottom, #d9ecd9, #c1e2c1);
+}
+
+.stn-btn-print {
+  background: linear-gradient(to bottom, #fdfdfd, #eaeaea);
+  color: #333;
+  border-color: #888;
+}
+.stn-btn-print:hover {
+  background: #ddd;
+}
+
+.stn-btn-export {
+  background: linear-gradient(to bottom, #f0f7f0, #e1efe1);
+  color: #1b5e20;
+  border-color: #4caf50;
+}
+.stn-btn-export:hover {
+  background: #c8e6c9;
+}
+
+.stn-btn-close {
+  background: linear-gradient(to bottom, #fdf4f4, #f8d7da);
+  color: #c0392b;
+  border-color: #c0392b;
+}
+.stn-btn-close:hover {
+  background: #f1b0b7;
+}
+
+.stn-grid-wrapper {
+  flex: 1;
+  margin: 4px 8px;
+  border: 1px solid #7f9db9;
+  background-color: #fff;
+  overflow: auto;
+  min-height: 220px;
+}
+
+.stn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.stn-table th {
+  background: linear-gradient(to bottom, #f2ede1, #e4dcce);
+  border: 1px solid #d5cebf;
+  padding: 4px 6px;
+  font-weight: 600;
+  color: #222;
+  text-align: left;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.stn-table td {
+  border: 1px solid #e8e3d8;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.stn-table tbody tr:nth-child(even) {
+  background-color: #faf8f5;
+}
+
+.stn-table tbody tr:hover {
+  background-color: #edf4fa;
+}
+
+.stn-table tbody tr.selected {
+  background-color: #cce5ff !important;
+  color: #000;
+}
+
+.stn-row-indicator {
+  width: 18px;
+  text-align: center;
+  color: #004085;
+}
+
+.stn-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
+  background: #ede8dc;
+  border-top: 1px solid #d5cebf;
+  font-weight: bold;
+}
+
+.stn-footer-values {
+  display: flex;
+  gap: 20px;
+}
+
+.stn-footer-shortcut {
+  color: #0000cc;
+  font-weight: bold;
+}

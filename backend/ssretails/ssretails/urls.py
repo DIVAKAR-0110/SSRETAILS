@@ -36,4 +36,33 @@ urlpatterns = [
     path("", include("ssretails.URLS.transaction.settlement")),
     path("", include("ssretails.URLS.transaction.others")),
     path("", include("ssretails.URLS.transaction.stock")),
+    path("", include("ssretails.URLS.transaction.stock_options")),
+    path("", include("ssretails.URLS.transaction.purchase")),
+    path("", include("ssretails.URLS.transaction.sales")),
+    path("", include("ssretails.URLS.transaction.sales_approval")),
+    path("", include("ssretails.URLS.transaction.sales_invoice")),
+
+    # 4. Reports Module Endpoints
+    path("", include("ssretails.URLS.Reports.sales")),
+    path("", include("ssretails.URLS.Reports.statements")),
+    path("", include("ssretails.URLS.Reports.tax_discount")),
+    path("", include("ssretails.URLS.Reports.invoice_commission")),
+    path("", include("ssretails.URLS.Reports.purchase")),
+    path("", include("ssretails.URLS.Reports.inventory_other")),
+    path("", include("ssretails.URLS.Reports.payment_stock_festival")),
+    path("", include("ssretails.URLS.Reports.stn_salesreturn_sticker")),
+    path("", include("ssretails.URLS.Reports.stock_lr")),
+    path("", include("ssretails.URLS.Reports.cashier")),
+    path("", include("ssretails.URLS.Reports.accounts")),
+    path("", include("ssretails.URLS.Reports.finalaccounts_compliance")),
+    path("", include("ssretails.URLS.Reports.daily_verification")),
+    path("", include("ssretails.URLS.Reports.combine_reports")),
+    path("", include("ssretails.URLS.Reports.supplier_payment")),
+    path("", include("ssretails.URLS.Reports.analysis")),
+
+    # 5. MIS Module Endpoints
+    path("", include("ssretails.URLS.MIS.sales_analysis")),
+
+    # 6. Setup Module Endpoints
+    path("", include("ssretails.URLS.Setup.general")),
 ]

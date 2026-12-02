@@ -1,0 +1,134 @@
+/* frontend/src/Component/Reports/Sales/Statements/StatusReport.css */
+.sr-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 8px 12px;
+}
+
+.sr-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 8px 12px;
+  background-color: #fbf9f5;
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.sr-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sr-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.sr-input,
+.sr-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.sr-radio-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sr-radio-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.sr-btn-bar {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.sr-btn {
+  min-width: 80px;
+  height: 24px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background: #fbfbf9;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sr-btn:hover {
+  background: #ede9dc;
+}
+
+.sr-btn-green {
+  color: #1a5c28;
+}
+
+.sr-btn-red {
+  color: #b22222;
+}
+
+.sr-table-wrapper {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #b8b1a2;
+  background-color: #fff;
+}
+
+.sr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.sr-table thead th {
+  background-color: #ede7da;
+  border: 1px solid #d5cebf;
+  padding: 4px 8px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.sr-table tbody td {
+  border: 1px solid #e2ded5;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.sr-table tbody tr:hover {
+  background-color: #e9f0fc !important;
+}
+
+.sr-footer-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 12px;
+  background-color: #ede7da;
+  border: 1px solid #b8b1a2;
+  border-top: none;
+  font-weight: 700;
+}

@@ -1,0 +1,165 @@
+/* SettlementDocumentReport.css - WinForms desktop ERP styling */
+.sdr-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.sdr-title {
+  font-weight: bold;
+  font-size: 11px;
+  color: #333;
+  padding: 2px 4px;
+}
+
+.sdr-fieldset {
+  border: 1px solid #d5cebf;
+  background-color: #fbf9f5;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+}
+
+.sdr-legend {
+  font-weight: bold;
+  color: #444;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+.sdr-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.sdr-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sdr-field label {
+  min-width: 65px;
+  font-weight: 500;
+}
+
+.sdr-field input[type="date"],
+.sdr-field select {
+  height: 22px;
+  border: 1px solid #a09d96;
+  background-color: #fff;
+  padding: 1px 4px;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.sdr-field-checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sdr-btn-group {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.sdr-btn {
+  height: 23px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: bold;
+  border: 1px solid #7f7c74;
+  border-radius: 3px;
+  cursor: pointer;
+  background: linear-gradient(to bottom, #fcfcfc, #e0ded8);
+}
+
+.sdr-btn-grid {
+  color: #2e6930;
+}
+
+.sdr-btn-print {
+  color: #333;
+}
+
+.sdr-btn-export {
+  color: #1e5e3a;
+}
+
+.sdr-btn-close {
+  color: #c0392b;
+}
+
+.sdr-grid-wrapper {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #d5cebf;
+  background-color: #fff;
+}
+
+.sdr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.sdr-table th {
+  background: linear-gradient(to bottom, #f1ede4, #dfd9cb);
+  border: 1px solid #b8b2a5;
+  padding: 4px 6px;
+  font-weight: bold;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sdr-table td {
+  border: 1px solid #e3decb;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.sdr-tr-alt {
+  background-color: #faf8f2;
+}
+
+.sdr-num {
+  text-align: right;
+}
+
+.sdr-no-data {
+  text-align: center;
+  color: #777;
+  padding: 20px;
+}
+
+.sdr-footer-summary {
+  display: flex;
+  background-color: #f1ede4;
+  border: 1px solid #d5cebf;
+  border-top: none;
+  padding: 3px 6px;
+  font-weight: bold;
+}
+
+.sdr-total-cell {
+  padding: 0 6px;
+}
+
+.sdr-status-bar {
+  padding: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  color: blue;
+}

@@ -1,0 +1,225 @@
+/* frontend/src/Component/Transaction/Sales/SalesCancel.css */
+.sc-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  user-select: none;
+}
+
+.sc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #fbfaf8 0%, #ede8de 100%);
+  border: 1px solid #dcd7ce;
+  border-radius: 2px;
+  padding: 3px 6px;
+  margin-bottom: 4px;
+}
+
+.sc-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e2d8 100%);
+  border: 1px solid #9c9689;
+  border-radius: 2px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #222;
+  cursor: pointer;
+  height: 22px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 1px rgba(0,0,0,0.1);
+}
+
+.sc-tool-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #edf5fa 0%, #cbe1f5 100%);
+  border-color: #3388cc;
+}
+
+.sc-tool-btn:active:not(:disabled) {
+  background: #cbe1f5;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.sc-fieldset {
+  border: 1px solid #dcd7ce;
+  background-color: #fcfbfa;
+  border-radius: 2px;
+  padding: 6px 10px;
+  margin-bottom: 4px;
+}
+
+.sc-legend {
+  font-weight: 700;
+  color: #333;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+.sc-form-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.sc-form-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-form-item label {
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+}
+
+.sc-input,
+.sc-select {
+  border: 1px solid #b8b3a9;
+  background-color: #fff;
+  padding: 2px 5px;
+  font-size: 11px;
+  height: 21px;
+  box-sizing: border-box;
+}
+
+.sc-input:focus,
+.sc-select:focus {
+  border-color: #0066cc;
+  outline: none;
+}
+
+.sc-input:disabled,
+.sc-select:disabled {
+  background-color: #f0eee9;
+  color: #777;
+}
+
+.sc-grid-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dcd7ce;
+  background-color: #fff;
+  overflow: auto;
+  min-height: 180px;
+}
+
+.sc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.sc-table th {
+  background: linear-gradient(180deg, #f7f4ed 0%, #e2ded5 100%);
+  border: 1px solid #c8c3b9;
+  padding: 3px 6px;
+  font-weight: 600;
+  color: #222;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sc-table td {
+  border: 1px solid #e2ded5;
+  padding: 2px 4px;
+  color: #111;
+  white-space: nowrap;
+}
+
+.sc-table tr.selected {
+  background-color: #5c82d6 !important;
+  color: #fff !important;
+}
+
+.sc-table tr.selected td {
+  color: #fff !important;
+}
+
+.sc-table tr:hover:not(.selected) {
+  background-color: #f5f3ee;
+}
+
+.sc-grid-footer {
+  display: flex;
+  border-top: 1px solid #c8c3b9;
+  background: #ede8de;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.sc-grid-footer div {
+  padding: 3px 6px;
+  border-right: 1px solid #c8c3b9;
+}
+
+.sc-reason-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.sc-reason-container label {
+  font-weight: 600;
+  color: #333;
+  margin-top: 4px;
+}
+
+.sc-textarea {
+  flex: 1;
+  height: 48px;
+  border: 1px solid #b8b3a9;
+  background-color: #fff;
+  padding: 4px;
+  font-size: 11px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.sc-bottom-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e2d8 100%);
+  border: 1px solid #9c9689;
+  border-radius: 2px;
+  padding: 3px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 1px rgba(0,0,0,0.15);
+}
+
+.sc-btn:hover {
+  background: linear-gradient(180deg, #f0f7fc 0%, #d5e6f5 100%);
+  border-color: #3388cc;
+}
+
+.sc-btn-ok {
+  color: #005500;
+}
+
+.sc-btn-close {
+  color: #990000;
+}

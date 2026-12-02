@@ -1,0 +1,161 @@
+/* CashierWiseReport.css - WinForms desktop ERP styling */
+.cwr-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.cwr-title {
+  font-weight: bold;
+  font-size: 11px;
+  color: #333;
+  padding: 2px 4px;
+}
+
+.cwr-fieldset {
+  border: 1px solid #d5cebf;
+  background-color: #fbf9f5;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+}
+
+.cwr-legend {
+  font-weight: bold;
+  color: #444;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+.cwr-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.cwr-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cwr-field label {
+  min-width: 60px;
+  font-weight: 500;
+}
+
+.cwr-field input[type="date"],
+.cwr-field select {
+  height: 22px;
+  border: 1px solid #a09d96;
+  background-color: #fff;
+  padding: 1px 4px;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.cwr-field-checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cwr-btn-group {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.cwr-btn {
+  height: 23px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: bold;
+  border: 1px solid #7f7c74;
+  border-radius: 3px;
+  cursor: pointer;
+  background: linear-gradient(to bottom, #fcfcfc, #e0ded8);
+}
+
+.cwr-btn-grid {
+  color: #2e6930;
+}
+
+.cwr-btn-print {
+  color: #333;
+}
+
+.cwr-btn-export {
+  color: #1e5e3a;
+}
+
+.cwr-btn-close {
+  color: #c0392b;
+}
+
+.cwr-grid-wrapper {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #d5cebf;
+  background-color: #fff;
+}
+
+.cwr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.cwr-table th {
+  background: linear-gradient(to bottom, #f1ede4, #dfd9cb);
+  border: 1px solid #b8b2a5;
+  padding: 4px 6px;
+  font-weight: bold;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cwr-table td {
+  border: 1px solid #e3decb;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.cwr-tr-alt {
+  background-color: #faf8f2;
+}
+
+.cwr-num {
+  text-align: right;
+}
+
+.cwr-no-data {
+  text-align: center;
+  color: #777;
+  padding: 20px;
+}
+
+.cwr-footer-summary {
+  display: flex;
+  align-items: center;
+  background-color: #f1ede4;
+  border: 1px solid #d5cebf;
+  border-top: none;
+  padding: 4px 8px;
+  font-weight: bold;
+}
+
+.cwr-total-cell {
+  flex: 1;
+  text-align: right;
+  padding: 0 4px;
+}

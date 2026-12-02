@@ -1,0 +1,162 @@
+.season-head-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  padding: 6px 10px;
+  box-sizing: border-box;
+}
+
+.season-head-filter-panel {
+  background: #fbf9f5;
+  border: 1px solid #d5cebf;
+  border-radius: 3px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.season-head-legend {
+  font-size: 11px;
+  font-weight: bold;
+  color: #555;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.season-head-layout {
+  display: flex;
+  gap: 16px;
+}
+
+.season-head-left-form {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 80px 180px 80px 180px;
+  gap: 8px 10px;
+  align-items: center;
+}
+
+.season-head-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2b2b2b;
+}
+
+.season-head-input,
+.season-head-select {
+  border: 1px solid #b5ad9e;
+  border-radius: 2px;
+  padding: 3px 6px;
+  font-size: 11px;
+  background-color: #fff;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.season-head-right-checks {
+  border: 1px solid #d0c8b8;
+  background: #fefdfb;
+  padding: 6px 12px;
+  border-radius: 3px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+}
+
+.season-head-check-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #2b2b2b;
+  cursor: pointer;
+}
+
+.season-head-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.season-head-btn {
+  padding: 4px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #999;
+  border-radius: 3px;
+  cursor: pointer;
+  background: #e9e4d9;
+}
+
+.season-head-btn-green {
+  background-color: #2e6930;
+  color: white;
+  border-color: #245226;
+}
+
+.season-head-btn-green:hover {
+  background-color: #255427;
+}
+
+.season-head-btn-red {
+  background-color: #c0392b;
+  color: white;
+  border-color: #962d22;
+}
+
+.season-head-btn-red:hover {
+  background-color: #a93226;
+}
+
+/* Grid */
+.season-head-grid-area {
+  flex: 1;
+  background: #fff;
+  border: 1px solid #d5cebf;
+  overflow: auto;
+  position: relative;
+}
+
+.season-head-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.season-head-table th {
+  background: #e6dfd1;
+  color: #2b2b2b;
+  padding: 5px 8px;
+  border: 1px solid #c8c0b0;
+  position: sticky;
+  top: 0;
+  text-align: left;
+  z-index: 1;
+}
+
+.season-head-table td {
+  padding: 4px 8px;
+  border: 1px solid #e0d8cc;
+  white-space: nowrap;
+}
+
+.season-head-table tr:nth-child(even) {
+  background: #faf8f4;
+}
+
+.season-head-table tr:hover {
+  background: #f0eae1;
+}
+
+.season-head-status-bar {
+  display: flex;
+  justify-content: space-between;
+  background: #ece6da;
+  border: 1px solid #d5cebf;
+  border-top: none;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: bold;
+}

@@ -1,0 +1,195 @@
+/* TrialBalanceReport.css - WinForms desktop ERP styling */
+.tbr-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.tbr-title {
+  font-weight: bold;
+  font-size: 11px;
+  color: #333;
+  padding: 2px 4px;
+}
+
+.tbr-fieldset {
+  border: 1px solid #d5cebf;
+  background-color: #fbf9f5;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+}
+
+.tbr-legend {
+  font-weight: bold;
+  color: #444;
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+.tbr-top-section {
+  display: flex;
+  gap: 30px;
+}
+
+.tbr-dates-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tbr-radios-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 1px solid #d5cebf;
+  padding-left: 20px;
+}
+
+.tbr-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tbr-field label {
+  min-width: 65px;
+  font-weight: 500;
+}
+
+.tbr-field input[type="date"],
+.tbr-field select {
+  height: 22px;
+  min-width: 180px;
+  border: 1px solid #a09d96;
+  background-color: #fff;
+  padding: 1px 4px;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.tbr-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tbr-radio-label {
+  font-weight: bold;
+  min-width: 80px;
+}
+
+.tbr-radio-options {
+  display: flex;
+  gap: 16px;
+}
+
+.tbr-radio-options label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.tbr-btn-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tbr-btn {
+  height: 23px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: bold;
+  border: 1px solid #7f7c74;
+  border-radius: 3px;
+  cursor: pointer;
+  background: linear-gradient(to bottom, #fcfcfc, #e0ded8);
+}
+
+.tbr-btn-grid {
+  color: #2e6930;
+}
+
+.tbr-btn-print {
+  color: #333;
+}
+
+.tbr-btn-export {
+  color: #1e5e3a;
+}
+
+.tbr-btn-close {
+  color: #c0392b;
+}
+
+.tbr-grid-wrapper {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #d5cebf;
+  background-color: #fff;
+}
+
+.tbr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.tbr-table th {
+  background: linear-gradient(to bottom, #f1ede4, #dfd9cb);
+  border: 1px solid #b8b2a5;
+  padding: 4px 6px;
+  font-weight: bold;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tbr-table td {
+  border: 1px solid #e3decb;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.tbr-tr-alt {
+  background-color: #faf8f2;
+}
+
+.tbr-num {
+  text-align: right;
+}
+
+.tbr-no-data {
+  text-align: center;
+  color: #777;
+  padding: 20px;
+}
+
+.tbr-footer-summary {
+  display: flex;
+  background-color: #f1ede4;
+  border: 1px solid #d5cebf;
+  border-top: none;
+  padding: 4px 8px;
+  font-weight: bold;
+}
+
+.tbr-total-cell {
+  flex: 1;
+  text-align: right;
+  padding: 0 6px;
+}
+
+.tbr-status-bar {
+  padding: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  color: blue;
+}

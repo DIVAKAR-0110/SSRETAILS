@@ -1,0 +1,130 @@
+/* frontend/src/Component/Reports/Sales/Statements/DaywiseProfitReport.css */
+.dwpr-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 8px 12px;
+}
+
+.dwpr-fieldset {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 8px 14px 12px 14px;
+  margin-bottom: 8px;
+}
+
+.dwpr-legend {
+  font-weight: 700;
+  font-size: 10px;
+  color: #444;
+  letter-spacing: 0.5px;
+  padding: 0 4px;
+}
+
+.dwpr-grid-inputs {
+  display: grid;
+  grid-template-columns: 80px 140px 80px 140px;
+  gap: 8px 10px;
+  align-items: center;
+}
+
+.dwpr-label {
+  font-weight: 600;
+  color: #444;
+  text-align: right;
+  padding-right: 4px;
+}
+
+.dwpr-input,
+.dwpr-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.dwpr-btn-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.dwpr-btn {
+  min-width: 80px;
+  height: 24px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background: #fbfbf9;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dwpr-btn:hover {
+  background: #ede9dc;
+}
+
+.dwpr-btn-green {
+  color: #1a5c28;
+}
+
+.dwpr-btn-red {
+  color: #b22222;
+}
+
+.dwpr-table-wrapper {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #b8b1a2;
+  background-color: #fff;
+}
+
+.dwpr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.dwpr-table thead th {
+  background-color: #ede7da;
+  border: 1px solid #d5cebf;
+  padding: 4px 8px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.dwpr-table tbody td {
+  border: 1px solid #e2ded5;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.dwpr-table tbody tr:hover {
+  background-color: #e9f0fc !important;
+}
+
+.dwpr-footer-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 20px;
+  padding: 6px 12px;
+  background-color: #ede7da;
+  border: 1px solid #b8b1a2;
+  border-top: none;
+  font-weight: 700;
+}

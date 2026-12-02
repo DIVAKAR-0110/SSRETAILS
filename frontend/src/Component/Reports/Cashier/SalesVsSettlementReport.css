@@ -1,0 +1,151 @@
+/* SalesVsSettlementReport.css - WinForms desktop ERP styling */
+.svs-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.svs-title {
+  font-weight: bold;
+  font-size: 11px;
+  color: #333;
+  padding: 2px 4px;
+}
+
+.svs-fieldset {
+  border: 1px solid #d5cebf;
+  background-color: #fbf9f5;
+  padding: 8px 16px;
+  margin-bottom: 4px;
+  width: 520px;
+}
+
+.svs-form-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.svs-form-row label {
+  width: 70px;
+  font-weight: 500;
+}
+
+.svs-form-row input[type="date"],
+.svs-form-row select {
+  width: 250px;
+  height: 22px;
+  border: 1px solid #a09d96;
+  background-color: #fff;
+  padding: 1px 4px;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.svs-checkbox-row {
+  margin: 6px 0;
+}
+
+.svs-checkbox-row label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.svs-btn-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.svs-btn {
+  height: 23px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: bold;
+  border: 1px solid #7f7c74;
+  border-radius: 3px;
+  cursor: pointer;
+  background: linear-gradient(to bottom, #fcfcfc, #e0ded8);
+}
+
+.svs-btn-grid {
+  color: #2e6930;
+}
+
+.svs-btn-print {
+  color: #333;
+}
+
+.svs-btn-export {
+  color: #1e5e3a;
+}
+
+.svs-btn-close {
+  color: #c0392b;
+}
+
+.svs-grid-wrapper {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #d5cebf;
+  background-color: #fff;
+}
+
+.svs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.svs-table th {
+  background: linear-gradient(to bottom, #f1ede4, #dfd9cb);
+  border: 1px solid #b8b2a5;
+  padding: 4px 6px;
+  font-weight: bold;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.svs-table td {
+  border: 1px solid #e3decb;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.svs-tr-alt {
+  background-color: #faf8f2;
+}
+
+.svs-num {
+  text-align: right;
+}
+
+.svs-no-data {
+  text-align: center;
+  color: #777;
+  padding: 20px;
+}
+
+.svs-footer-summary {
+  display: flex;
+  background-color: #f1ede4;
+  border: 1px solid #d5cebf;
+  border-top: none;
+  padding: 4px 8px;
+  font-weight: bold;
+}
+
+.svs-total-cell {
+  flex: 1;
+  text-align: right;
+  padding: 0 8px;
+}

@@ -1,0 +1,176 @@
+/* frontend/src/Component/Reports/Sales/Statements/TotalSalesReport.css */
+.total-sales-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 10px 14px;
+}
+
+.ts-panel {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 12px 18px;
+  max-width: 600px;
+}
+
+.ts-title {
+  font-weight: 700;
+  font-size: 11px;
+  color: #333;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.ts-top-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.ts-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ts-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.ts-input,
+.ts-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.ts-btn-submit {
+  min-width: 75px;
+  height: 24px;
+  padding: 2px 14px;
+  border: 1px solid #9c9384;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fcfbfa 0%, #ebe7de 100%);
+  color: #0b6828;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.ts-btn-submit:hover {
+  background: linear-gradient(to bottom, #ffffff 0%, #dfd9cc 100%);
+}
+
+.ts-box {
+  border: 1px solid #dcd7cc;
+  border-radius: 3px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  background-color: #faf8f4;
+}
+
+.ts-box-title {
+  font-weight: 700;
+  color: #444;
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+
+.ts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.ts-table th {
+  background: #ebe5d8;
+  border: 1px solid #c8c0b0;
+  padding: 4px 8px;
+  text-align: right;
+  font-weight: 600;
+}
+
+.ts-table th:first-child,
+.ts-table th:nth-child(2) {
+  text-align: left;
+}
+
+.ts-table td {
+  border: 1px solid #e2dbcb;
+  padding: 3px 8px;
+  text-align: right;
+}
+
+.ts-table td:first-child,
+.ts-table td:nth-child(2) {
+  text-align: left;
+}
+
+.ts-table tr.row-sales {
+  background-color: #4f79c2;
+  color: #fff;
+}
+
+.ts-table tr.row-cancel {
+  background-color: #fdd;
+  color: #900;
+  font-weight: 600;
+}
+
+.ts-summary-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 40px;
+  padding: 6px 12px;
+  background-color: #eee9dc;
+  border: 1px solid #c8c0b0;
+  border-top: none;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.ts-bottom-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.ts-action-btn {
+  min-width: 80px;
+  height: 24px;
+  padding: 2px 12px;
+  border: 1px solid #9c9384;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fcfbfa 0%, #ebe7de 100%);
+  color: #111;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.ts-action-btn:hover {
+  background: linear-gradient(to bottom, #ffffff 0%, #dfd9cc 100%);
+}
+
+.ts-btn-print {
+  color: #0b6828;
+}
+
+.ts-btn-close {
+  color: #b22222;
+}

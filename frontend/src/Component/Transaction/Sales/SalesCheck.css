@@ -1,0 +1,271 @@
+/* frontend/src/Component/Transaction/Sales/SalesCheck.css */
+.sck-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  box-sizing: border-box;
+  padding: 4px;
+  user-select: none;
+}
+
+.sck-body-layout {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.sck-sidebar-pills {
+  width: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sck-vertical-tab {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  background: linear-gradient(180deg, #ede8de 0%, #dcd7ce 100%);
+  border: 1px solid #b8b3a9;
+  border-radius: 2px;
+  padding: 8px 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  cursor: pointer;
+}
+
+.sck-main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sck-bill-box {
+  border: 1px solid #dcd7ce;
+  background-color: #fcfbfa;
+  border-radius: 2px;
+  padding: 4px 8px;
+  margin-bottom: 4px;
+}
+
+.sck-bill-box-title {
+  font-weight: 700;
+  color: #333;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.sck-header-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sck-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sck-billing-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111;
+  letter-spacing: 0.5px;
+}
+
+.sck-header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sck-header-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sck-header-item label {
+  font-weight: 600;
+  color: #333;
+}
+
+.sck-header-right-table-wrap {
+  border: 1px solid #c8c3b9;
+  background: #fff;
+  border-radius: 2px;
+  width: 280px;
+}
+
+.sck-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.sck-summary-table th {
+  background: linear-gradient(180deg, #f7f4ed 0%, #e2ded5 100%);
+  border: 1px solid #c8c3b9;
+  padding: 2px 4px;
+  font-weight: 600;
+  color: #222;
+  text-align: left;
+}
+
+.sck-summary-table td {
+  border: 1px solid #e2ded5;
+  padding: 2px 4px;
+}
+
+.sck-input,
+.sck-select {
+  border: 1px solid #b8b3a9;
+  background-color: #fff;
+  padding: 1px 4px;
+  font-size: 11px;
+  height: 20px;
+  box-sizing: border-box;
+}
+
+.sck-input:focus,
+.sck-select:focus {
+  border-color: #0066cc;
+  outline: none;
+}
+
+/* 19-Column Grid */
+.sck-grid-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dcd7ce;
+  background-color: #fff;
+  overflow: auto;
+  min-height: 240px;
+}
+
+.sck-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.sck-table th {
+  background: linear-gradient(180deg, #f7f4ed 0%, #e2ded5 100%);
+  border: 1px solid #c8c3b9;
+  padding: 3px 6px;
+  font-weight: 600;
+  color: #222;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sck-table td {
+  border: 1px solid #e2ded5;
+  padding: 2px 4px;
+  color: #111;
+  white-space: nowrap;
+}
+
+.sck-table tr.selected {
+  background-color: #5c82d6 !important;
+  color: #fff !important;
+}
+
+.sck-table tr.selected td {
+  color: #fff !important;
+}
+
+.sck-table tr.selected input {
+  background-color: #ffffff;
+  color: #000;
+}
+
+.sck-grid-footer {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  border-top: 1px solid #c8c3b9;
+  background: #ede8de;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 10px;
+}
+
+/* Bottom Bar */
+.sck-bottom-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  gap: 12px;
+}
+
+.sck-big-display {
+  font-size: 42px;
+  font-weight: 800;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #111;
+  line-height: 1;
+  min-width: 140px;
+  padding-left: 8px;
+}
+
+.sck-bottom-controls {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sck-bottom-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sck-bottom-row label {
+  font-weight: 600;
+  color: #333;
+  width: 55px;
+}
+
+.sck-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e2d8 100%);
+  border: 1px solid #9c9689;
+  border-radius: 2px;
+  padding: 3px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  height: 22px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 1px rgba(0,0,0,0.15);
+}
+
+.sck-btn:hover {
+  background: linear-gradient(180deg, #f0f7fc 0%, #d5e6f5 100%);
+  border-color: #3388cc;
+}
+
+.sck-btn-ok {
+  color: #005500;
+}
+
+.sck-btn-close {
+  color: #990000;
+}

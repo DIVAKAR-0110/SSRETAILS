@@ -1,0 +1,146 @@
+/* frontend/src/Component/Transaction/Stock/StockMerge.css */
+.sm-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  box-sizing: border-box;
+  padding: 6px;
+  user-select: none;
+  overflow-y: auto;
+}
+
+.sm-fieldset {
+  border: 1px solid #dcd7ce;
+  background-color: #fcfbfa;
+  border-radius: 2px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+}
+
+.sm-legend {
+  font-weight: 700;
+  color: #333;
+  padding: 0 4px;
+}
+
+.sm-form-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.sm-field-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sm-field-group label {
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+}
+
+.sm-input,
+.sm-select {
+  border: 1px solid #b8b3a9;
+  background-color: #fff;
+  padding: 2px 5px;
+  font-size: 11px;
+  height: 22px;
+  border-radius: 1px;
+  box-sizing: border-box;
+}
+
+.sm-panels-container {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.sm-panel {
+  flex: 1;
+  border: 1px solid #c9c4b8;
+  background-color: #fcfbfa;
+  border-radius: 2px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sm-panel-header {
+  font-weight: 700;
+  color: #004080;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #dcd7ce;
+}
+
+.sm-grid-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+}
+
+.sm-btn {
+  background: linear-gradient(to bottom, #fcfbfa 0%, #ece7dc 100%);
+  border: 1px solid #9c9689;
+  border-radius: 2px;
+  padding: 2px 14px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 1px 1px 0 #fff;
+}
+
+.sm-btn:hover {
+  background: #f0ebe0;
+}
+
+.sm-btn-submit {
+  color: #0b6121;
+}
+
+.sm-btn-ok {
+  color: #0b6121;
+}
+
+.sm-btn-close {
+  color: #b40404;
+}
+
+.sm-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #dcd7ce;
+}
+
+.sm-status-banner {
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+.sm-status-banner.success {
+  background-color: #e6f4ea;
+  color: #137333;
+  border: 1px solid #ceead6;
+}
+
+.sm-status-banner.error {
+  background-color: #fce8e6;
+  color: #c5221f;
+  border: 1px solid #fad2cf;
+}

@@ -1,0 +1,180 @@
+/* frontend/src/Component/Reports/Sales/CommissionReports/EmployeeCommissionReport.css */
+.ecr-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 8px 12px;
+}
+
+.ecr-filter-box {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 8px 14px;
+  margin-bottom: 8px;
+}
+
+.ecr-box-header {
+  font-weight: 700;
+  font-size: 10px;
+  color: #333;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.ecr-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.ecr-col {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ecr-col label {
+  font-weight: 600;
+  color: #444;
+  white-space: nowrap;
+  min-width: 65px;
+  text-align: right;
+}
+
+.ecr-input,
+.ecr-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.ecr-fieldset {
+  border: 1px solid #d5cebf;
+  border-radius: 3px;
+  padding: 6px 10px;
+  margin: 6px 0;
+}
+
+.ecr-legend {
+  font-weight: 600;
+  color: #333;
+  font-size: 10px;
+}
+
+.ecr-chk {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ecr-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ecr-btn {
+  height: 25px;
+  padding: 0 16px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #a39c8f;
+  border-radius: 3px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.ecr-btn-green {
+  background: linear-gradient(to bottom, #f2faef, #d4ebd0);
+  color: #2e6930;
+  border-color: #7bb57d;
+}
+
+.ecr-btn-tan {
+  background: linear-gradient(to bottom, #ffffff, #e8e1d5);
+  color: #333;
+}
+
+.ecr-btn-red {
+  background: linear-gradient(to bottom, #fff5f5, #fce4e4);
+  color: #c0392b;
+  border-color: #e6b0aa;
+}
+
+.ecr-grid-container {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #b8b1a2;
+  background-color: #fff;
+  margin-bottom: 6px;
+}
+
+.ecr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.ecr-table th {
+  background: linear-gradient(to bottom, #f5efe3, #e5dcce);
+  border: 1px solid #c7beaf;
+  padding: 4px 8px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ecr-table td {
+  border: 1px solid #e2ddd3;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.ecr-th-sel,
+.ecr-td-sel {
+  width: 20px;
+  text-align: center;
+}
+
+.ecr-num {
+  text-align: right;
+}
+
+.ecr-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.ecr-footer-box {
+  min-width: 80px;
+  height: 22px;
+  background-color: #fff;
+  border: 1px solid #b8b1a2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 6px;
+}
+
+.ecr-f-val {
+  font-weight: 700;
+  color: #111;
+}

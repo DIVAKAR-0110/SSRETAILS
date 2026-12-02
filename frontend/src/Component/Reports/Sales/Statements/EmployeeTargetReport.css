@@ -1,0 +1,126 @@
+/* frontend/src/Component/Reports/Sales/Statements/EmployeeTargetReport.css */
+.etr-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 8px 12px;
+}
+
+.etr-fieldset {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 8px 14px 12px 14px;
+  margin-bottom: 8px;
+}
+
+.etr-legend {
+  font-weight: 700;
+  font-size: 10px;
+  color: #444;
+  letter-spacing: 0.5px;
+  padding: 0 4px;
+}
+
+.etr-grid-inputs {
+  display: grid;
+  grid-template-columns: 90px 140px 90px 140px 70px 150px 60px 140px;
+  gap: 8px 10px;
+  align-items: center;
+}
+
+.etr-label {
+  font-weight: 600;
+  color: #444;
+  text-align: right;
+  padding-right: 4px;
+}
+
+.etr-input,
+.etr-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.etr-btn-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.etr-btn {
+  min-width: 80px;
+  height: 24px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background: #fbfbf9;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.etr-btn:hover {
+  background: #ede9dc;
+}
+
+.etr-btn-green {
+  color: #1a5c28;
+}
+
+.etr-btn-red {
+  color: #b22222;
+}
+
+.etr-table-wrapper {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #b8b1a2;
+  background-color: #fff;
+}
+
+.etr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.etr-table thead th {
+  background-color: #ede7da;
+  border: 1px solid #d5cebf;
+  padding: 4px 8px;
+  text-align: center;
+  font-weight: 600;
+  color: #333;
+}
+
+.etr-table tbody td {
+  border: 1px solid #e2ded5;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.etr-table tbody tr:hover {
+  background-color: #e9f0fc !important;
+}
+
+.etr-footer-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 12px;
+  background-color: #ede7da;
+  border: 1px solid #b8b1a2;
+  border-top: none;
+  font-weight: 700;
+}

@@ -1,0 +1,152 @@
+/* BalanceSettlementReport.css - WinForms desktop ERP styling */
+.bsr-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #000;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.bsr-title {
+  font-weight: bold;
+  font-size: 11px;
+  color: #333;
+  padding: 2px 4px;
+}
+
+.bsr-fieldset {
+  border: 1px solid #d5cebf;
+  background-color: #fbf9f5;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+}
+
+.bsr-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.bsr-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bsr-field label {
+  min-width: 65px;
+  font-weight: 500;
+}
+
+.bsr-field input[type="date"],
+.bsr-field select {
+  height: 22px;
+  border: 1px solid #a09d96;
+  background-color: #fff;
+  padding: 1px 4px;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.bsr-btn-group {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.bsr-btn {
+  height: 23px;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: bold;
+  border: 1px solid #7f7c74;
+  border-radius: 3px;
+  cursor: pointer;
+  background: linear-gradient(to bottom, #fcfcfc, #e0ded8);
+}
+
+.bsr-btn-grid {
+  color: #2e6930;
+}
+
+.bsr-btn-print {
+  color: #333;
+}
+
+.bsr-btn-export {
+  color: #1e5e3a;
+}
+
+.bsr-btn-close {
+  color: #c0392b;
+}
+
+.bsr-grid-wrapper {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #d5cebf;
+  background-color: #fff;
+}
+
+.bsr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.bsr-table th {
+  background: linear-gradient(to bottom, #f1ede4, #dfd9cb);
+  border: 1px solid #b8b2a5;
+  padding: 4px 6px;
+  font-weight: bold;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bsr-table td {
+  border: 1px solid #e3decb;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.bsr-tr-alt {
+  background-color: #faf8f2;
+}
+
+.bsr-num {
+  text-align: right;
+}
+
+.bsr-no-data {
+  text-align: center;
+  color: #777;
+  padding: 20px;
+}
+
+.bsr-footer-summary {
+  display: flex;
+  background-color: #f1ede4;
+  border: 1px solid #d5cebf;
+  border-top: none;
+  padding: 4px 8px;
+  font-weight: bold;
+}
+
+.bsr-total-cell {
+  flex: 1;
+  text-align: right;
+  padding: 0 6px;
+}
+
+.bsr-status-bar {
+  padding: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  color: blue;
+}

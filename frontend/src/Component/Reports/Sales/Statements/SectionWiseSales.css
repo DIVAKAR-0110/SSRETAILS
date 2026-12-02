@@ -1,0 +1,108 @@
+/* frontend/src/Component/Reports/Sales/Statements/SectionWiseSales.css */
+.sws-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 10px 14px;
+}
+
+.sws-panel {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 14px 20px;
+  max-width: 480px;
+}
+
+.sws-title {
+  font-weight: 700;
+  font-size: 11px;
+  color: #333;
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+}
+
+.sws-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sws-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.sws-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.sws-input,
+.sws-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.sws-checkboxes {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+  padding-left: 88px;
+}
+
+.sws-check-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.sws-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 14px;
+  padding-left: 88px;
+}
+
+.sws-btn {
+  min-width: 75px;
+  height: 24px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sws-btn-print {
+  background: #fbfbf9;
+  color: #1a5c28;
+}
+
+.sws-btn-print:hover {
+  background: #ede9dc;
+}
+
+.sws-btn-close {
+  background: #fbfbf9;
+  color: #b22222;
+}
+
+.sws-btn-close:hover {
+  background: #f8e5e5;
+}

@@ -1,0 +1,138 @@
+/* frontend/src/Component/Reports/Sales/Statements/CombinedSummaryReport.css */
+.csr-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #f7f4ed;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #222;
+  box-sizing: border-box;
+  padding: 12px 16px;
+}
+
+.csr-panel {
+  border: 1px solid #d5cebf;
+  border-radius: 4px;
+  background-color: #fbf9f5;
+  padding: 14px 20px;
+  max-width: 460px;
+}
+
+.csr-title {
+  font-weight: 700;
+  font-size: 11px;
+  color: #333;
+  margin-bottom: 12px;
+  letter-spacing: 0.5px;
+}
+
+.csr-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.csr-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.csr-label {
+  font-weight: 600;
+  color: #444;
+}
+
+.csr-input,
+.csr-select {
+  height: 22px;
+  padding: 2px 4px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  background-color: #fff;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.csr-checkboxes-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+  padding-left: 88px;
+}
+
+.csr-check-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.csr-actions {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.csr-btn {
+  min-width: 75px;
+  height: 24px;
+  border: 1px solid #b8b1a2;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #fbfbf9;
+}
+
+.csr-btn:hover {
+  background: #ede9dc;
+}
+
+.csr-btn-print {
+  color: #1a5c28;
+}
+
+.csr-btn-close {
+  color: #b22222;
+}
+
+.csr-table-wrapper {
+  margin-top: 14px;
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #b8b1a2;
+  background-color: #fff;
+}
+
+.csr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.csr-table thead th {
+  background-color: #ede7da;
+  border: 1px solid #d5cebf;
+  padding: 4px 8px;
+  text-align: left;
+  font-weight: 600;
+  color: #333;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.csr-table tbody td {
+  border: 1px solid #e2ded5;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+
+.csr-table tbody tr:hover {
+  background-color: #e9f0fc !important;
+}
