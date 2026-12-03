@@ -36,8 +36,9 @@ class PurchaseLRItemSerializer(serializers.Serializer):
 
 
 class PurchaseMarginItemSerializer(serializers.Serializer):
+    tax_code = serializers.IntegerField(default=0)
     particulars = serializers.CharField(max_length=100, required=False, allow_blank=True, default='')
-    type = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
+    type = serializers.CharField(max_length=50, required=False, allow_blank=True, default='+')
     percent = serializers.DecimalField(max_digits=10, decimal_places=5, default=0)
     amount_on = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
     amount = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
@@ -57,6 +58,7 @@ class PurchaseEntrySaveSerializer(serializers.Serializer):
     location_code = serializers.IntegerField(required=True)
     company_code = serializers.IntegerField(default=1)
     purchase_type = serializers.IntegerField(default=1)
+    entry_type = serializers.CharField(max_length=35, required=False, allow_blank=True, default='DIRECT')
     supplier_code = serializers.IntegerField(required=True)
     sub_supplier_code = serializers.IntegerField(default=0)
     entry_date = serializers.DateTimeField(required=False)
@@ -68,8 +70,12 @@ class PurchaseEntrySaveSerializer(serializers.Serializer):
     dc_date = serializers.DateTimeField(required=False, allow_null=True)
     agent_code = serializers.IntegerField(default=0)
     agent_comm_per = serializers.DecimalField(max_digits=10, decimal_places=5, default=0)
+    allow_row_discount = serializers.BooleanField(default=False)
+    group_bill_exists = serializers.BooleanField(default=False)
     margin_per = serializers.DecimalField(max_digits=10, decimal_places=5, default=0)
     additional_per = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+    item_value = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+    invoice_value = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
     remarks = serializers.CharField(max_length=500, required=False, allow_blank=True, default='')
     items = PurchaseDetItemSerializer(many=True, required=False, default=[])
     lr_details = PurchaseLRItemSerializer(many=True, required=False, default=[])

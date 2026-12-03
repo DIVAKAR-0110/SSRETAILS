@@ -38,10 +38,283 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=['get'], url_path='next-entry-no')
     def next_entry_no(self, request):
-        location_code = int(request.query_params.get('location_code', 1))
+        loc_param = request.query_params.get('location_code')
+        if loc_param:
+            location_code = int(loc_param)
+        else:
+            with connections['default'].cursor() as cursor:
+                cursor.execute("SELECT TOP 1 Code FROM GANESHSSRETAIL.dbo.LocationMas WITH (NOLOCK) WHERE ISNULL(Active, 1) = 1 ORDER BY Name")
+                row = cursor.fetchone()
+                location_code = int(row[0]) if row else 1
         count = TransPurchaseMas.objects.using('transaction').filter(location_code=location_code).count()
         next_no = f"PE-{count + 1:05d}"
-        return Response({'next_entry_no': next_no})
+        last_mas = TransPurchaseMas.objects.using('transaction').filter(location_code=location_code).order_by('-entry_date', '-entry_no').first()
+        return Response({
+            'next_entry_no': next_no,
+            'last_entry_no': last_mas.entry_no if last_mas else '',
+        })
+
+    @action(detail=False, methods=['get'], url_path='lookups')
+    def lookups(self, request):
+        loc_param = request.query_params.get('location_code')
+        with connections['default'].cursor() as cursor:
+            cursor.execute("SELECT Code, Name FROM GANESHSSRETAIL.dbo.LocationMas WITH (NOLOCK) WHERE ISNULL(Active, 1) = 1 ORDER BY Name")
+            locations = [{'code': r[0], 'name': (r[1] or '').strip()} for r in cursor.fetchall()]
+
+            location_code = int(loc_param) if loc_param else (locations[0]['code'] if locations else 1)
+
+            cursor.execute("SELECT Code, Name FROM GANESHSSRETAIL.dbo.CompanyMas WITH (NOLOCK) WHERE ISNULL(Active, 1) = 1 ORDER BY Name")
+            companies = [{'code': r[0], 'name': (r[1] or '').strip()} for r in cursor.fetchall()]
+
+            cursor.execute("SELECT Code, Name FROM GANESHSSRETAIL.dbo.PurchaseTypeMas WITH (NOLOCK) WHERE ISNULL(Active, 1) = 1 ORDER BY Code")
+            purchase_types = [{'code': r[0], 'name': (r[1] or '').strip()} for r in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT Code, Name, ISNULL(Address, ''), ISNULL(AgentCode, 0), ISNULL(AgentCommission, 0),
+                       ISNULL(DUEDAYS, 0), ISNULL(CreditDays, 0)
+                FROM GANESHSSRETAIL.dbo.SupplierMas WITH (NOLOCK)
+                WHERE ISNULL(Active, 1) = 1
+                ORDER BY Name
+            """)
+            suppliers = [{
+                'code': r[0],
+                'name': (r[1] or '').strip(),
+                'address': (r[2] or '').strip(),
+                'agent_code': int(r[3] or 0),
+                'agent_commission': float(r[4] or 0),
+                'due_days': int(r[5] or r[6] or 0),
+            } for r in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT Code, Name, ISNULL(Address, ''), ISNULL(CommissionPercent, 0)
+                FROM GANESHSSRETAIL.dbo.AgentMas WITH (NOLOCK)
+                WHERE ISNULL(Active, 1) = 1
+                ORDER BY Name
+            """)
+            agents = [{
+                'code': r[0],
+                'name': (r[1] or '').strip(),
+                'address': (r[2] or '').strip(),
+                'commission_percent': float(r[3] or 0),
+            } for r in cursor.fetchall()]
+
+            cursor.execute("SELECT Code, Name FROM GANESHSSRETAIL.dbo.TransportMas WITH (NOLOCK) WHERE ISNULL(Active, 1) = 1 ORDER BY Name")
+            transports = [{'code': r[0], 'name': (r[1] or '').strip()} for r in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT Code, Name, ISNULL(TaxPercent, 0), ISNULL(EntryType, '+'), ISNULL(Include, 0)
+                FROM GANESHSSRETAIL.dbo.TaxTypeMas WITH (NOLOCK)
+                WHERE ISNULL(Active, 1) = 1 AND ISNULL(AllowPurchase, 1) = 1
+                ORDER BY Name
+            """)
+            tax_types = [{
+                'code': r[0],
+                'name': (r[1] or '').strip(),
+                'tax_percent': float(r[2] or 0),
+                'entry_type': '-' if str(r[3] or '+').strip() in ('-', 'L', 'LESS', '0') else '+',
+                'include': bool(r[4]),
+            } for r in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT Code, Name, ISNULL(TaxPercent, 0), ISNULL(EntryType, '+'), ISNULL(Include, 0)
+                FROM GANESHSSRETAIL.dbo.TaxTypeMas WITH (NOLOCK)
+                WHERE ISNULL(Active, 1) = 1 AND ISNULL(AllowSales, 1) = 1
+                ORDER BY Name
+            """)
+            sales_tax_types = [{
+                'code': r[0],
+                'name': (r[1] or '').strip(),
+                'tax_percent': float(r[2] or 0),
+                'entry_type': '-' if str(r[3] or '+').strip() in ('-', 'L', 'LESS', '0') else '+',
+                'include': bool(r[4]),
+            } for r in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT Code, Name, ISNULL(ShortName, ''), ISNULL(MultipleSize, 0),
+                       ISNULL(MarginSetupReqd, 0), ISNULL(SalesDiscPer, 0),
+                       ISNULL(AddSalesDiscPer, 0), ISNULL(AddSalesDiscPerInclude, 0),
+                       ISNULL(StarItem, ''), ISNULL(HsnCode, ''), ISNULL(ProductSaleRate, 0)
+                FROM GANESHSSRETAIL.dbo.ProductMas WITH (NOLOCK)
+                WHERE ISNULL(Active, 1) = 1
+                ORDER BY Name
+            """)
+            products = [{
+                'code': r[0],
+                'name': (r[1] or '').strip(),
+                'short_name': (r[2] or '').strip(),
+                'multiple_size': bool(r[3]),
+                'margin_setup_reqd': bool(r[4]),
+                'sales_disc_per': float(r[5] or 0),
+                'add_sales_disc_per': float(r[6] or 0),
+                'add_sales_disc_per_include': bool(r[7]),
+                'star_item': (r[8] or '').strip(),
+                'hsn_code': (r[9] or '').strip(),
+                'product_sale_rate': float(r[10] or 0),
+            } for r in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT Code, Name, ISNULL(SizeOrder, 0)
+                FROM GANESHSSRETAIL.dbo.ItemCategoryMas10 WITH (NOLOCK)
+                WHERE ISNULL(Active, 1) = 1
+                ORDER BY ISNULL(SizeOrder, 0), Code
+            """)
+            sizes = [{
+                'code': r[0],
+                'name': (r[1] or '').strip(),
+                'size_order': int(r[2] or 0),
+            } for r in cursor.fetchall()]
+
+            cursor.execute("""
+                SELECT e.Code, e.Name, ISNULL(e.Address, ''), ISNULL(ci.Name, '')
+                FROM GANESHSSRETAIL.dbo.EmployeeMas e WITH (NOLOCK)
+                LEFT JOIN GANESHSSRETAIL.dbo.CityMas ci WITH (NOLOCK) ON e.CityCode = ci.Code
+                WHERE ISNULL(e.Active, 1) = 1
+                ORDER BY e.Name
+            """)
+            employees = [{
+                'code': r[0],
+                'name': (r[1] or '').strip(),
+                'address': (r[2] or '').strip(),
+                'city': (r[3] or '').strip(),
+            } for r in cursor.fetchall()]
+
+        previous_entries = []
+        last_entry_no = ''
+        try:
+            with connections['transaction'].cursor() as tcursor:
+                tcursor.execute("""
+                    SELECT TOP 100 Entryno, EntryDate, ISNULL(InvNo, ''), SupplierCode
+                    FROM GANESHSSRETAILTRAN.dbo.Trans_Purchase_Mas WITH (NOLOCK)
+                    WHERE LocationCode = %s AND ISNULL(Cancel, 0) = 0
+                    ORDER BY EntryDate DESC, Entryno DESC
+                """, [location_code])
+                for idx, r in enumerate(tcursor.fetchall()):
+                    if idx == 0:
+                        last_entry_no = r[0] or ''
+                    previous_entries.append({
+                        'entry_no': r[0] or '',
+                        'entry_date': r[1].strftime('%Y-%m-%d') if r[1] else '',
+                        'inv_no': r[2] or '',
+                        'supplier_code': r[3] or 0,
+                    })
+        except Exception:
+            pass
+
+        return Response({
+            'locations': locations,
+            'companies': companies,
+            'purchase_types': purchase_types,
+            'suppliers': suppliers,
+            'sub_suppliers': suppliers,
+            'agents': agents,
+            'transports': transports,
+            'tax_types': tax_types,
+            'sales_tax_types': sales_tax_types,
+            'products': products,
+            'sizes': sizes,
+            'employees': employees,
+            'previous_entries': previous_entries,
+            'last_entry_no': last_entry_no,
+        })
+
+    @action(detail=False, methods=['get'], url_path='product-category-config')
+    def product_category_config(self, request):
+        product_code = int(request.query_params.get('product_code') or 0)
+        product_name = ''
+        categories = []
+        sizes = []
+        dry_wash_enabled = False
+
+        with connections['default'].cursor() as cursor:
+            if product_code > 0:
+                cursor.execute("SELECT Name FROM GANESHSSRETAIL.dbo.ProductMas WITH (NOLOCK) WHERE Code = %s", [product_code])
+                prow = cursor.fetchone()
+                product_name = (prow[0] or '').strip() if prow else ''
+
+                try:
+                    cursor.execute("SELECT TOP 1 ISNULL(DryWash, 0) FROM GANESHSSRETAIL.dbo.PurchaseSetupMas WITH (NOLOCK)")
+                    dw = cursor.fetchone()
+                    dry_wash_enabled = bool(dw[0]) if dw else True
+                except Exception:
+                    dry_wash_enabled = True
+
+            # Load ProductCategoryMas overrides if product_code > 0
+            prod_cats = {}
+            if product_code > 0:
+                cursor.execute("""
+                    SELECT ItemCategoryCode, ItemCategoryName, ISNULL(DefaultValueCode, 0)
+                    FROM GANESHSSRETAIL.dbo.ProductCategoryMas WITH (NOLOCK)
+                    WHERE ProductCode = %s
+                """, [product_code])
+                for r in cursor.fetchall():
+                    prod_cats[int(r[0])] = {
+                        'label': (r[1] or '').strip(),
+                        'default_code': int(r[2] or 0),
+                    }
+
+            # Load allowed values per category slot
+            allowed_map = {}
+            if product_code > 0:
+                cursor.execute("""
+                    SELECT ItemCategoryCode, ItemCategoryValueCode
+                    FROM GANESHSSRETAIL.dbo.ProductCategoryValuesMas WITH (NOLOCK)
+                    WHERE ProductCode = %s
+                """, [product_code])
+                for r in cursor.fetchall():
+                    allowed_map.setdefault(int(r[0]), set()).add(int(r[1]))
+
+            for idx in range(1, 10):
+                table_name = f"GANESHSSRETAIL.dbo.ItemCategoryMas{idx}"
+                meta = prod_cats.get(idx)
+                label = meta['label'] if (product_code > 0 and meta and meta['label']) else f"Category{idx}"
+                default_code = meta['default_code'] if (product_code > 0 and meta) else 0
+
+                options = []
+                try:
+                    cursor.execute(f"SELECT Code, Name FROM {table_name} WITH (NOLOCK) WHERE ISNULL(Active, 1) = 1 ORDER BY Name")
+                    all_opts = [{'code': int(r[0]), 'name': (r[1] or '').strip()} for r in cursor.fetchall()]
+                    allowed_ids = allowed_map.get(idx)
+                    if product_code > 0 and allowed_ids:
+                        filtered = [o for o in all_opts if o['code'] in allowed_ids]
+                        options = filtered if filtered else all_opts
+                    else:
+                        options = all_opts
+                except Exception:
+                    options = []
+
+                categories.append({
+                    'index': idx,
+                    'label': label,
+                    'default_value_code': default_code,
+                    'locked': bool(product_code > 0 and default_code > 0),
+                    'options': options,
+                })
+
+            try:
+                cursor.execute("""
+                    SELECT Code, Name, ISNULL(SizeOrder, 0)
+                    FROM GANESHSSRETAIL.dbo.ItemCategoryMas10 WITH (NOLOCK)
+                    WHERE ISNULL(Active, 1) = 1
+                    ORDER BY ISNULL(SizeOrder, 0), Code
+                """)
+                all_sizes = [{'code': int(r[0]), 'name': (r[1] or '').strip(), 'size_order': int(r[2] or 0)} for r in cursor.fetchall()]
+                allowed_sizes = allowed_map.get(10)
+                if product_code > 0 and allowed_sizes:
+                    filtered_sizes = [s for s in all_sizes if s['code'] in allowed_sizes]
+                    sizes = filtered_sizes if filtered_sizes else all_sizes
+                else:
+                    sizes = all_sizes
+            except Exception:
+                sizes = []
+
+        return Response({
+            'product_code': product_code,
+            'product_name': product_name,
+            'is_product_selected': product_code > 0,
+            'dry_wash_enabled': dry_wash_enabled,
+            'categories': categories,
+            'sizes': sizes,
+        })
 
     @action(detail=False, methods=['get'], url_path='lookup-barcode')
     def lookup_barcode(self, request):
@@ -134,12 +407,66 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                 'opened': l.opened,
             })
 
+        # Load Margins/Taxes
+        tax_name_map = {}
+        try:
+            with connections['default'].cursor() as cursor:
+                cursor.execute("SELECT Code, Name FROM GANESHSSRETAIL.dbo.TaxTypeMas WITH (NOLOCK)")
+                tax_name_map = {r[0]: (r[1] or '').strip() for r in cursor.fetchall()}
+        except Exception:
+            pass
+
+        margin_items = []
+        discount_items = []
+        try:
+            with connections['transaction'].cursor() as tcursor:
+                tcursor.execute("""
+                    SELECT TaxTypeCode, AddorLessType, TaxPercent, TaxonAmount, Amount,
+                           ISNULL(RoundOff, 0), ISNULL(NetAmount, 0), Include, Invoice
+                    FROM GANESHSSRETAILTRAN.dbo.Trans_PurchaseTax_Det WITH (NOLOCK)
+                    WHERE EntryID = %s
+                    ORDER BY EntryOrderID
+                """, [mas.entry_id])
+                for r in tcursor.fetchall():
+                    t_code = int(r[0] or 0)
+                    margin_items.append({
+                        'tax_code': t_code,
+                        'particulars': tax_name_map.get(t_code, 'NON TAX' if t_code == 0 else str(t_code)),
+                        'type': '+' if r[1] else '-',
+                        'percent': float(r[2] or 0),
+                        'amount_on': float(r[3] or 0),
+                        'amount': float(r[4] or 0),
+                        'round_off': float(r[5] or 0),
+                        'net_amount': float(r[6] or 0),
+                        'include': bool(r[7]),
+                        'inv': bool(r[8]),
+                    })
+
+                tcursor.execute("""
+                    SELECT Days, DiscountPer, isApply
+                    FROM GANESHSSRETAILTRAN.dbo.Trans_PurchaseDiscount_Det WITH (NOLOCK)
+                    WHERE EntryID = %s
+                    ORDER BY EntryOrderID
+                """, [mas.entry_id])
+                for r in tcursor.fetchall():
+                    discount_items.append({
+                        'days': int(r[0] or 0),
+                        'percent': float(r[1] or 0),
+                        'include': bool(r[2]),
+                    })
+        except Exception:
+            pass
+
         return Response({
             'success': True,
             'purchase': {
                 'entry_id': mas.entry_id,
                 'entry_no': mas.entry_no,
                 'entry_date': mas.entry_date.strftime('%Y-%m-%d'),
+                'location_code': mas.location_code,
+                'company_code': mas.company_code,
+                'purchase_type': mas.purchase_type,
+                'entry_type': mas.entry_type or 'DIRECT',
                 'supplier_code': mas.supplier_code,
                 'sub_supplier_code': mas.sub_supplier_code,
                 'inv_no': mas.inv_no or '',
@@ -147,16 +474,22 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                 'due_date': mas.due_date.strftime('%Y-%m-%d') if mas.due_date else '',
                 'dc_exists': mas.dc_exists,
                 'dc_no': mas.dc_no or '',
+                'dc_date': mas.dc_date.strftime('%Y-%m-%d') if mas.dc_date else '',
                 'agent_code': mas.agent_code,
                 'agent_comm_per': float(mas.agent_comm_per),
+                'allow_row_discount': mas.allow_row_discount,
+                'group_bill_exists': mas.group_bill_exists,
                 'margin_per': float(mas.margin_per),
                 'additional_per': float(mas.additional_per),
                 'item_value': float(mas.item_value),
+                'invoice_value': float(mas.invoice_value),
                 'bill_value': float(mas.bill_value),
                 'remarks': mas.remarks or '',
             },
             'items': items,
             'lr_details': lr_items,
+            'margin_details': margin_items,
+            'discount_details': discount_items,
         })
 
     @action(detail=False, methods=['post'], url_path='save-purchase')
@@ -168,6 +501,8 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
         data = serializer.validated_data
         location_code = data['location_code']
         company_code = data.get('company_code', 1)
+        purchase_type = data.get('purchase_type', 1)
+        entry_type = data.get('entry_type') or 'DIRECT'
         supplier_code = data['supplier_code']
         sub_supplier_code = data.get('sub_supplier_code', 0)
         entry_date = data.get('entry_date') or timezone.now()
@@ -179,6 +514,8 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
         dc_date = data.get('dc_date')
         agent_code = data.get('agent_code', 0)
         agent_comm_per = Decimal(str(data.get('agent_comm_per', 0)))
+        allow_row_discount = data.get('allow_row_discount', False)
+        group_bill_exists = data.get('group_bill_exists', False)
         margin_per = Decimal(str(data.get('margin_per', 0)))
         additional_per = Decimal(str(data.get('additional_per', 0)))
         remarks = data.get('remarks', '')
@@ -187,7 +524,9 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
         margin_details = data.get('margin_details', [])
         discount_details = data.get('discount_details', [])
 
-        total_item_val = sum(Decimal(str(it.get('amount', 0))) for it in items)
+        computed_item_val = sum(Decimal(str(it.get('amount', 0))) for it in items)
+        total_item_val = Decimal(str(data.get('item_value', 0))) or computed_item_val
+        invoice_val = Decimal(str(data.get('invoice_value', 0))) or total_item_val
 
         with transaction.atomic(using='transaction'):
             count = TransPurchaseMas.objects.using('transaction').filter(location_code=location_code).count()
@@ -200,8 +539,8 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                 entry_date=entry_date,
                 location_code=location_code,
                 company_code=company_code,
-                purchase_type=1,
-                entry_type='DIRECT',
+                purchase_type=purchase_type,
+                entry_type=entry_type,
                 supplier_code=supplier_code,
                 sub_supplier_code=sub_supplier_code,
                 inv_no=inv_no,
@@ -212,11 +551,13 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                 dc_date=dc_date,
                 agent_code=agent_code,
                 agent_comm_per=agent_comm_per,
+                allow_row_discount=allow_row_discount,
+                group_bill_exists=group_bill_exists,
                 margin_per=margin_per,
                 item_value=total_item_val,
-                invoice_value=total_item_val,
-                bill_value=total_item_val,
-                invoice_amt=total_item_val,
+                invoice_value=invoice_val,
+                bill_value=invoice_val,
+                invoice_amt=invoice_val,
                 additional_per=additional_per,
                 remarks=remarks,
                 system_name='WEB-ERP',
@@ -266,15 +607,42 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                     opened=lr.get('opened', False)
                 )
 
-            # Insert Discounts
-            for idx, disc in enumerate(discount_details, 1):
-                TransPurchaseDiscountDet.objects.using('transaction').create(
-                    entry_id=entry_id,
-                    entry_order_id=idx,
-                    days=disc.get('days', 0),
-                    percent=Decimal(str(disc.get('percent', 0))),
-                    include=disc.get('include', False)
-                )
+            # Insert Margins / Taxes & Discounts via exact SQL schema columns
+            with connections['transaction'].cursor() as tcursor:
+                for idx, m in enumerate(margin_details, 1):
+                    t_code = int(m.get('tax_code', 0) or 0)
+                    add_less = 0 if str(m.get('type', '+')).strip() == '-' else 1
+                    tcursor.execute("""
+                        INSERT INTO GANESHSSRETAILTRAN.dbo.Trans_PurchaseTax_Det
+                        (EntryID, Entryno, EntryDate, EntryOrderID, EntryType, TaxTypeCode,
+                         AddorLessType, TaxonAmount, TaxPercent, Amount, RoundOff, NetAmount,
+                         Include, Cancel, Verified, Edited, LocationCode, Uploaded, Invoice)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 0, 0, 0, %s, 0, %s)
+                    """, [
+                        entry_id, entry_no, entry_date, idx, entry_type, t_code,
+                        add_less, Decimal(str(m.get('amount_on', 0))),
+                        Decimal(str(m.get('percent', 0))),
+                        Decimal(str(m.get('amount', 0))),
+                        Decimal(str(m.get('round_off', 0))),
+                        Decimal(str(m.get('net_amount', 0))),
+                        1 if m.get('include', False) else 0,
+                        location_code,
+                        1 if m.get('inv', True) else 0,
+                    ])
+
+                for idx, disc in enumerate(discount_details, 1):
+                    tcursor.execute("""
+                        INSERT INTO GANESHSSRETAILTRAN.dbo.Trans_PurchaseDiscount_Det
+                        (EntryID, Entryno, EntryDate, EntryOrderID, Days, DiscountPer,
+                         isApply, Cancel, Verified, Edited, LocationCode, Uploaded)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, 0, 0, 0, %s, 0)
+                    """, [
+                        entry_id, entry_no, entry_date, idx,
+                        int(disc.get('days', 0) or 0),
+                        Decimal(str(disc.get('percent', 0))),
+                        1 if disc.get('include', False) else 0,
+                        location_code,
+                    ])
 
         return Response({
             'success': True,

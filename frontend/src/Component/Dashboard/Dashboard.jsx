@@ -347,6 +347,52 @@ import EntrySetup from "../Setup/EntrySetup.jsx";
 import ExportSetup from "../Setup/ExportSetup.jsx";
 import StockMergeSetup from "../Setup/StockMergeSetup.jsx";
 import MasterExportSetup from "../Setup/MasterExportSetup.jsx";
+import PurchaseSetup from "../Setup/PurchaseSetup.jsx";
+import PurchaseEntryNo from "../Setup/PurchaseEntryNo.jsx";
+import PurchaseGroupEntryNo from "../Setup/PurchaseGroupEntryNo.jsx";
+import CostEncryption from "../Setup/CostEncryption.jsx";
+import BarcodeSetup from "../Setup/BarcodeSetup.jsx";
+import BarcodePrintSetup from "../Setup/BarcodePrintSetup.jsx";
+import BarcodePrintOldSetup from "../Setup/BarcodePrintOldSetup.jsx";
+import MarginSetup from "../Setup/MarginSetup.jsx";
+import SalesSetup from "../Setup/SalesSetup.jsx";
+import SalesPrefixSetup, {
+  SalesReturnPrefixSetup,
+  SettlementPrefixSetup,
+  SalesUnaccountablePrefixSetup,
+} from "../Setup/SalesPrefixSetup.jsx";
+import SchemeDefinition from "../Setup/SchemeDefinition.jsx";
+import EmployeeCommissionSetup from "../Setup/EmployeeCommissionSetup.jsx";
+import CounterSectionSetup from "../Setup/CounterSectionSetup.jsx";
+import DenominationSetup from "../Setup/DenominationSetup.jsx";
+import LocationIncentiveSetup from "../Setup/LocationIncentiveSetup.jsx";
+import ProductIncentiveSetup from "../Setup/ProductIncentiveSetup.jsx";
+import EmployeeMappingSetup from "../Setup/EmployeeMappingSetup.jsx";
+import BulkSalesSetup from "../Setup/BulkSalesSetup.jsx";
+import LRSetup from "../Setup/LRSetup.jsx";
+import MasterExportData from "../Setup/MasterExportData.jsx";
+import MasterImportData from "../Setup/MasterImportData.jsx";
+import StockTakingSetup from "../Setup/StockTakingSetup.jsx";
+import PaymentSetup from "../Setup/PaymentSetup.jsx";
+import ExportToAccounts from "../Setup/ExportToAccounts.jsx";
+import CFormSetup from "../Setup/CFormSetup.jsx";
+import AccountsImport from "../Setup/AccountsImport.jsx";
+import ItemChange from "../Tools/ItemChange.jsx";
+import CityMerge from "../Tools/CityMerge.jsx";
+import PortMapping from "../Tools/PortMapping.jsx";
+import SmsTool from "../Tools/SmsTool.jsx";
+import UserPasswordChange from "../Tools/UserPasswordChange.jsx";
+import ExceptionsTool from "../Tools/ExceptionsTool.jsx";
+import PayModeChange from "../Tools/PayModeChange.jsx";
+import DenominationTool from "../Tools/DenominationTool.jsx";
+import DbConversion from "../Tools/DbConversion.jsx";
+import HoleCodeUpdate from "../Tools/HoleCodeUpdate.jsx";
+import StructureCheck from "../Tools/StructureCheck.jsx";
+import BackupDatabase from "../Tools/BackupDatabase.jsx";
+import OfflineCreation from "../Tools/OfflineCreation.jsx";
+import OfflineSystemMaster from "../Tools/OfflineSystemMaster.jsx";
+import ExeVersionPopup from "../Tools/ExeVersionPopup.jsx";
+import IndexUpdationBanner from "../Tools/IndexUpdationBanner.jsx";
 
 
 
@@ -407,10 +453,37 @@ function getTabTitle(label) {
   if (label === "PurchaseOrder Analysis" || label === "Purchase Order Analysis") return "PurchaseOrder Analysis";
   if (label === "Setup General") return "General Setup";
   if (label === "Setup Purchase") return "Purchase Setup";
-  if (label === "Setup Sales") return "Sales Setup";
+  if (label === "Setup Sales" || label === "Sales Setup") return "Sales Setup";
   if (label === "User Rights") return "User Rights Listing";
   if (label === "Export Setup") return "Accounts Setup";
   if (label === "Stock Merge Setup") return "STOCK MERGE Listing";
+  if (label === "Cost Encryption") return "Cost Encryption Setup";
+  if (label === "Barcode") return "Barcode Setup Listing";
+  if (label === "Barcode Print" || label === "Barcode Print Old") return "Barcode Print Setup Listing";
+  if (label === "Margin") return "Margin Setup Listing";
+  if (label === "Sales Prefix") return "Sales Prefix Setup";
+  if (label === "Sales Return Prefix") return "Sales Return Prefix Setup";
+  if (label === "Settlement Prefix") return "Settlement Prefix Setup";
+  if (label === "Scheme Definition") return "Scheme Definition Listing";
+  if (label === "Sales Unaccountable Prefix" || label === "Sales UnAccountable Prefix") return "Sales UnAccountable Prefix Setup";
+  if (label === "Employee Commision" || label === "Employee Commission") return "Employee Commission Setup";
+  if (label === "Counter-Section") return "Counter/Section Setup";
+  if (label === "Denomination Setup") return "Denomination & Day Book Setup";
+  if (label === "Location Based Incentive") return "Location Based Incentive";
+  if (label === "Product Incentive Setup") return "ProductIncentive Setup";
+  if (label === "Employee Mapping Setup") return "EmployeeMapping Setup";
+  if (label === "LR Setup") return "LREntrySetup";
+  if (label === "Master Import") return "Import Master";
+  if (label === "StockTakingOnly") return "Stock Taking";
+  if (label === "Export To Accounts") return "Accounts Posting";
+  if (label === "C Form") return "C Form Setup";
+  if (label === "Accounts Import") return "Accounts Posting From SSRetail";
+  if (label === "Item Change") return "Product Change";
+  if (label === "Port Mapping") return "Printer Port Mapping";
+  if (label === "User Password Change") return "Change User Password";
+  if (label === "DB Conversion") return "Db Conversion";
+  if (label === "Hole Code Update") return "Hole Code Listing";
+  if (label === "Offline System Master") return "Offline SystemMas Listing";
   if (
     label === "Date Change" ||
     label === "Common Setup" ||
@@ -420,34 +493,18 @@ function getTabTitle(label) {
     label === "Master Export Setup" ||
     label === "Purchase Entry No" ||
     label === "Purchase Group Entry No" ||
-    label === "Cost Encryption" ||
-    label === "Barcode" ||
-    label === "Barcode Print" ||
-    label === "Barcode Print Old" ||
-    label === "Margin" ||
-    label === "LR Setup" ||
     label === "Master Export" ||
-    label === "Master Import" ||
-    label === "Export To Accounts" ||
-    label === "C Form" ||
-    label === "Accounts Import" ||
     label === "Payment Setup" ||
-    label === "StockTakingOnly" ||
-    label === "User Password Change" ||
+    label === "Bulk Sales" ||
     label === "Exceptions" ||
     label === "Pay Mode Change" ||
     label === "Denomination" ||
-    label === "DB Conversion" ||
-    label === "Hole Code Update" ||
-    label === "Item Change" ||
     label === "City Merge" ||
-    label === "Port Mapping" ||
     label === "EXEVersion" ||
     label === "Structure Check" ||
     label === "Backup Database" ||
     label === "Index Updation" ||
     label === "Offline Creation" ||
-    label === "Offline System Master" ||
     label === "SMS"
   )
     return label;
@@ -638,6 +695,8 @@ export default function Dashboard() {
   const [tabs, setTabs] = useState([]);
   const [activeTab, setActiveTab] = useState(null);
   const [dialog, setDialog] = useState(null);
+  const [showExeVersion, setShowExeVersion] = useState(false);
+  const [indexUpdationState, setIndexUpdationState] = useState(null);
   const [currentSkin, setCurrentSkin] = useState(
     () => localStorage.getItem("ssretail_skin") || "Caramel"
   );
@@ -678,8 +737,31 @@ export default function Dashboard() {
     });
   }, [navigate]);
 
-  // Open a new tab or focus existing one
+  // Open a new tab, focus existing one, or trigger global Tools overlays
   const handleNavigate = useCallback((label) => {
+    if (label === "EXEVersion") {
+      setShowExeVersion(true);
+      return;
+    }
+    if (label === "Index Updation") {
+      setIndexUpdationState({ running: true, message: "" });
+      fetch("http://127.0.0.1:8000/api/tools/index-updation/run/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ db_type: "Both" }),
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          setIndexUpdationState({
+            running: false,
+            message: d.message || d.error || "Index updation finished.",
+          });
+        })
+        .catch((err) => {
+          setIndexUpdationState({ running: false, message: String(err) });
+        });
+      return;
+    }
     setTabs((prev) => {
       if (!prev.includes(label)) {
         return [...prev, label];
@@ -1925,6 +2007,140 @@ export default function Dashboard() {
       case "Master Export Setup":
         return <MasterExportSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
 
+      case "Setup Purchase":
+      case "Purchase Setup":
+        return <PurchaseSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Purchase Entry No":
+        return <PurchaseEntryNo adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Purchase Group Entry No":
+        return <PurchaseGroupEntryNo adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Cost Encryption":
+        return <CostEncryption adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Barcode":
+        return <BarcodeSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Barcode Print":
+        return <BarcodePrintSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Barcode Print Old":
+        return <BarcodePrintOldSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Margin":
+        return <MarginSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Setup Sales":
+      case "Sales Setup":
+        return <SalesSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Sales Prefix":
+        return <SalesPrefixSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Sales Return Prefix":
+        return <SalesReturnPrefixSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Settlement Prefix":
+        return <SettlementPrefixSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Sales Unaccountable Prefix":
+      case "Sales UnAccountable Prefix":
+        return <SalesUnaccountablePrefixSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Scheme Definition":
+        return <SchemeDefinition adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Employee Commision":
+      case "Employee Commission":
+        return <EmployeeCommissionSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Counter-Section":
+        return <CounterSectionSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Denomination Setup":
+        return <DenominationSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Location Based Incentive":
+        return <LocationIncentiveSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Product Incentive Setup":
+        return <ProductIncentiveSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Employee Mapping Setup":
+        return <EmployeeMappingSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Bulk Sales":
+        return <BulkSalesSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "LR Setup":
+        return <LRSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Master Export":
+        return <MasterExportData adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Master Import":
+        return <MasterImportData adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "StockTakingOnly":
+        return <StockTakingSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Payment Setup":
+        return <PaymentSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Export To Accounts":
+        return <ExportToAccounts adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "C Form":
+        return <CFormSetup adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Accounts Import":
+        return <AccountsImport adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      // Tools Menu
+      case "Item Change":
+        return <ItemChange adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "City Merge":
+        return <CityMerge adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Port Mapping":
+        return <PortMapping adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "SMS":
+        return <SmsTool adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "User Password Change":
+        return <UserPasswordChange adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Exceptions":
+        return <ExceptionsTool adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Pay Mode Change":
+        return <PayModeChange adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Denomination":
+        return <DenominationTool adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "DB Conversion":
+        return <DbConversion adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Hole Code Update":
+        return <HoleCodeUpdate adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Structure Check":
+        return <StructureCheck adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Backup Database":
+        return <BackupDatabase adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Offline Creation":
+        return <OfflineCreation adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Offline System Master":
+        return <OfflineSystemMaster adminId={adminId} onClose={onExit} onExit={onExit} />;
+
 
 
 
@@ -2058,6 +2274,10 @@ export default function Dashboard() {
           onCancel={dialog.onCancel}
         />
       )}
+
+      {/* Global Tools -> EXEVersion & Index Updation overlays on any page */}
+      <ExeVersionPopup isOpen={showExeVersion} onClose={() => setShowExeVersion(false)} />
+      <IndexUpdationBanner state={indexUpdationState} onClose={() => setIndexUpdationState(null)} />
     </div>
   );
 }

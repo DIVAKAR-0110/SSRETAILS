@@ -325,6 +325,13 @@ class ProductSerializer(serializers.ModelSerializer):
     category_values = serializers.ListField(
         child=serializers.DictField(), write_only=True, required=False
     )
+    category_mas = serializers.ListField(child=serializers.DictField(), required=False)
+    fixed_codes = serializers.ListField(child=serializers.DictField(), required=False)
+    margins = serializers.ListField(child=serializers.DictField(), required=False)
+    companies = serializers.ListField(child=serializers.DictField(), required=False)
+    incentives = serializers.ListField(child=serializers.DictField(), required=False)
+    uom_conversions = serializers.ListField(child=serializers.DictField(), required=False)
+    taxes = serializers.ListField(child=serializers.DictField(), required=False)
 
     class Meta:
         model = ProductMas
@@ -343,8 +350,9 @@ class ProductSerializer(serializers.ModelSerializer):
             "base_uom_code", "company_depend", "active", "admin_id", "created_at",
             # Computed read-only fields
             "item_name", "item_type_name", "base_uom_name", "purchase_uom_name", "sales_uom_name",
-            # Write-only helper fields
-            "category_values"
+            # Child lists
+            "category_values", "category_mas", "fixed_codes", "margins",
+            "companies", "incentives", "uom_conversions", "taxes",
         ]
         read_only_fields = ["id", "created_at"]
 

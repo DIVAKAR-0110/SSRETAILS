@@ -65,4 +65,10 @@ urlpatterns = [
 
     # 6. Setup Module Endpoints
     path("", include("ssretails.URLS.Setup.general")),
+    path("", include("ssretails.URLS.Setup.purchase")),
+    path("", include("ssretails.URLS.Setup.sales")),
+    path("", include("ssretails.URLS.Setup.misc")),
+
+    # 7. Tools Module Endpoints
+    path("", include("ssretails.URLS.Tools.tools")),
 ]

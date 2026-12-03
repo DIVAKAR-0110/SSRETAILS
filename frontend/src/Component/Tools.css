@@ -1,7 +1,8 @@
 /* src/Component/Tools.css */
 /* Matching classic ERP styling as shown in Image 3 */
 
-.erp-window {
+.erp-window,
+.erp-tools-container {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -236,6 +237,7 @@
 /* 4. Main Data Grid */
 .erp-grid-wrapper {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   background: #fff;
 }
@@ -351,6 +353,7 @@
 
 /* 5. Classic ERP Bottom Status Bar */
 .erp-footer-bar {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -404,6 +407,7 @@
   width: 90%;
   min-width: 600px;
   max-width: fit-content;
+  max-height: fit-content;
   background: #ffffff;
   border: 2px solid #8c6544;
   border-radius: 4px;
@@ -580,8 +584,8 @@
 }
 
 .erp-modal-body {
-  padding: 16px;
-  max-height: 70vh;
+  padding: 12px 16px;
+  max-height: 84vh;
   overflow-y: auto;
   background: #faf8f5;
 }

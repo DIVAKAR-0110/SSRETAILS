@@ -45,6 +45,12 @@ class DailyOpeningBalanceSerializer(serializers.ModelSerializer):
 class UserGroupSerializer(serializers.ModelSerializer):
     name = serializers.CharField(max_length=50, required=True)
     shortname = serializers.CharField(max_length=25, required=False, allow_blank=True, allow_null=True, default="")
+    default_page = serializers.CharField(max_length=50, required=False, allow_blank=True, allow_null=True, default="")
+    access_time_from_str = serializers.CharField(max_length=15, required=False, write_only=True, default="00:00:00")
+    access_time_to_str = serializers.CharField(max_length=15, required=False, write_only=True, default="23:59:59")
+    company_codes = serializers.ListField(child=serializers.IntegerField(), required=False, write_only=True)
+    rights_items = serializers.ListField(child=serializers.DictField(), required=False, write_only=True)
+    mac_items = serializers.ListField(child=serializers.DictField(), required=False, write_only=True)
 
     class Meta:
         model = UserGroup
@@ -78,6 +84,11 @@ class UserGroupSerializer(serializers.ModelSerializer):
             "allow_multi_systems",
             "no_of_systems",
             "display_company_form",
+            "access_time_from_str",
+            "access_time_to_str",
+            "company_codes",
+            "rights_items",
+            "mac_items",
         ]
 
 
@@ -118,9 +129,23 @@ class ExportSetupMasSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class StockMergeDetSerializer(serializers.Serializer):
+    table_name = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+    saved_order = serializers.IntegerField(required=False, default=0)
+    condition_table = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
+    join_table = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
+    condition_column = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
+    join_column = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
+    join_table_condition = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
+
+
 class StockMergeMasSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(source="code", required=False)
     table_name = serializers.CharField(max_length=100, required=True)
+    actual_col = serializers.CharField(max_length=1000, required=False, allow_blank=True, allow_null=True, default="")
+    mapped_col = serializers.CharField(max_length=1000, required=False, allow_blank=True, allow_null=True, default="")
+    condition = serializers.CharField(max_length=100, required=False, allow_blank=True, allow_null=True, default="")
+    details = StockMergeDetSerializer(many=True, required=False, write_only=True)
 
     class Meta:
         model = StockMergeMas
@@ -133,6 +158,7 @@ class StockMergeMasSerializer(serializers.ModelSerializer):
             "having_det_table",
             "condition",
             "location_code",
+            "details",
         ]
 
 
