@@ -101,3 +101,36 @@ class SalesCheckSaveSerializer(serializers.Serializer):
     customer_code = serializers.IntegerField(default=1)
     remarks = serializers.CharField(max_length=500, required=False, allow_blank=True)
     items = SalesCheckBillingLineSerializer(many=True)
+
+
+class SalesEntryLineSerializer(serializers.Serializer):
+    barcode = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
+    description = serializers.CharField(max_length=250, required=False, allow_blank=True, default='')
+    product_code = serializers.IntegerField(default=1)
+    salesman1_code = serializers.IntegerField(default=0)
+    salesman_name = serializers.CharField(max_length=100, required=False, allow_blank=True, default='')
+    mcm = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+    qty = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+    rate = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+    amount = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+    last_bit = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+    sale_disc_per = serializers.DecimalField(max_digits=10, decimal_places=5, default=0)
+    sale_disc_amt = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+
+
+class SalesEntrySaveSerializer(serializers.Serializer):
+    location_code = serializers.IntegerField(default=4)
+    company_code = serializers.IntegerField(default=1)
+    counter_code = serializers.IntegerField(default=1)
+    entry_date = serializers.DateTimeField(required=False, allow_null=True)
+    scheme = serializers.BooleanField(default=False)
+    sms = serializers.BooleanField(default=False)
+    print_bill = serializers.BooleanField(default=True)
+    previous_row = serializers.BooleanField(default=False)
+    customer_code = serializers.IntegerField(default=0)
+    sales_return_no = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
+    gift_voucher = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
+    approval_user = serializers.CharField(max_length=100, required=False, allow_blank=True, default='')
+    remarks = serializers.CharField(max_length=500, required=False, allow_blank=True, default='')
+    user_id = serializers.IntegerField(default=1)
+    items = SalesEntryLineSerializer(many=True, required=False, default=[])

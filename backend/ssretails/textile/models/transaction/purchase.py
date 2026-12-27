@@ -83,6 +83,8 @@ class TransPurchaseDet(models.Model):
     sales_rate = models.DecimalField(db_column='SalesRate', max_digits=18, decimal_places=5, default=0)
     mrp = models.DecimalField(db_column='Mrp', max_digits=18, decimal_places=5, default=0)
     barcode = models.CharField(db_column='FixedCode', max_length=50, blank=True, null=True)
+    size_type = models.CharField(db_column='SizeType', max_length=10, default='CL')
+    location_code = models.IntegerField(db_column='LocationCode', default=0)
 
     class Meta:
         managed = False
@@ -97,12 +99,15 @@ class TransPurchaseLRDet(models.Model):
     """
     entry_id = models.CharField(db_column='EntryID', max_length=30, primary_key=True)
     entry_no = models.CharField(db_column='Entryno', max_length=15)
+    entry_date = models.DateTimeField(db_column='EntryDate')
     entry_order_id = models.IntegerField(db_column='EntryOrderID')
-    transport_code = models.IntegerField(db_column='TransportCode', default=0)
-    lr_no = models.CharField(db_column='LRNo', max_length=50, blank=True, null=True)
-    lr_date = models.DateTimeField(db_column='LRDate', blank=True, null=True)
-    no_of_bundles = models.IntegerField(db_column='NoOfBundles', default=0)
-    opened = models.BooleanField(db_column='Opened', default=False)
+    lr_entry_id = models.CharField(db_column='LREntryID', max_length=30, default='')
+    bundles_open = models.IntegerField(db_column='BundlesOpen', default=0)
+    cancel = models.IntegerField(db_column='Cancel', default=0)
+    verified = models.BooleanField(db_column='Verified', default=False)
+    edited = models.BooleanField(db_column='Edited', default=False)
+    location_code = models.IntegerField(db_column='LocationCode', default=0)
+    uploaded = models.IntegerField(db_column='Uploaded', default=0)
 
     class Meta:
         managed = False
@@ -117,11 +122,20 @@ class TransPurchaseTaxDet(models.Model):
     """
     entry_id = models.CharField(db_column='EntryID', max_length=30, primary_key=True)
     entry_no = models.CharField(db_column='Entryno', max_length=15)
+    entry_date = models.DateTimeField(db_column='EntryDate')
     entry_order_id = models.IntegerField(db_column='EntryOrderID')
-    tax_code = models.IntegerField(db_column='TaxCode', default=0)
+    entry_type = models.CharField(db_column='EntryType', max_length=35, default='PURCHASE')
+    tax_code = models.IntegerField(db_column='TaxTypeCode', default=0)
+    add_less_type = models.BooleanField(db_column='AddorLessType', default=True)
+    tax_on_amount = models.DecimalField(db_column='TaxonAmount', max_digits=18, decimal_places=5, default=0)
     tax_percent = models.DecimalField(db_column='TaxPercent', max_digits=10, decimal_places=5, default=0)
-    tax_amount = models.DecimalField(db_column='TaxAmount', max_digits=18, decimal_places=5, default=0)
-    add_less_type = models.BooleanField(db_column='AddLessType', default=True)
+    tax_amount = models.DecimalField(db_column='Amount', max_digits=18, decimal_places=5, default=0)
+    round_off = models.DecimalField(db_column='RoundOff', max_digits=18, decimal_places=5, default=0, blank=True, null=True)
+    net_amount = models.DecimalField(db_column='NetAmount', max_digits=18, decimal_places=5, default=0, blank=True, null=True)
+    include = models.BooleanField(db_column='Include', default=False)
+    invoice = models.BooleanField(db_column='Invoice', default=True)
+    cancel = models.IntegerField(db_column='Cancel', default=0)
+    location_code = models.IntegerField(db_column='LocationCode', default=0)
 
     class Meta:
         managed = False
@@ -135,10 +149,14 @@ class TransPurchaseDiscountDet(models.Model):
     Maps to Trans_PurchaseDiscount_Det in GANESHSSRETAILTRAN.
     """
     entry_id = models.CharField(db_column='EntryID', max_length=30, primary_key=True)
+    entry_no = models.CharField(db_column='Entryno', max_length=15)
+    entry_date = models.DateTimeField(db_column='EntryDate')
     entry_order_id = models.IntegerField(db_column='EntryOrderID')
     days = models.IntegerField(db_column='Days', default=0)
-    percent = models.DecimalField(db_column='Percent', max_digits=10, decimal_places=5, default=0)
-    include = models.BooleanField(db_column='Include', default=False)
+    percent = models.DecimalField(db_column='DiscountPer', max_digits=10, decimal_places=5, default=0)
+    include = models.BooleanField(db_column='isApply', default=False)
+    cancel = models.IntegerField(db_column='Cancel', default=0)
+    location_code = models.IntegerField(db_column='LocationCode', default=0)
 
     class Meta:
         managed = False

@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from django.db import connections, transaction
 from django.utils import timezone
 from decimal import Decimal
+from xml.sax.saxutils import escape as xml_escape
 
 from textile.models.transaction.purchase import (
     TransPurchaseMas, TransPurchaseDet, TransPurchaseLRDet,
@@ -24,10 +25,49 @@ from textile.models.transaction.purchase import (
 )
 from textile.serializers.transaction.purchase import (
     PurchaseEntrySaveSerializer,
+    PurchaseEntryCancelSerializer,
     PurchaseReturnSaveSerializer,
     CreditDebitNoteSaveSerializer,
     FestivalOfferSaveSerializer
 )
+
+
+def _xml_val(val):
+    if val is None:
+        return ''
+    if isinstance(val, bool):
+        return 'TRUE' if val else 'FALSE'
+    return xml_escape(str(val))
+
+
+def _norm_size_type(val):
+    s = str(val or '').strip().upper()
+    mapping = {
+        'CENTER LOWER': 'CL',
+        'CL': 'CL',
+        'CENTER UPPER': 'CU',
+        'CU': 'CU',
+        'START': 'S',
+        'S': 'S',
+        'END': 'E',
+        'E': 'E',
+    }
+    return mapping.get(s, 'CL')
+
+
+def _norm_entry_type(val):
+    s = str(val or 'DIRECT').strip().upper()
+    if s in ('DIRECT', 'D'):
+        return 'D'
+    return s[:35]
+
+
+def _fmt_dt(val):
+    if not val:
+        return ''
+    if hasattr(val, 'strftime'):
+        return val.strftime('%Y-%m-%d')
+    return str(val)[:10]
 
 
 class PurchaseEntryViewSet(viewsets.ViewSet):
@@ -180,22 +220,45 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
 
         previous_entries = []
         last_entry_no = ''
+        barcode_setup = {'setup_code': 0, 'increment_type': False, 'fixed_length': 9}
+        try:
+            with connections['default'].cursor() as bcursor:
+                bcursor.execute("""
+                    SELECT TOP 1 Code, ISNULL(IncrementType, 0), ISNULL(FixedLength, 9)
+                    FROM GANESHSSRETAIL.dbo.BarcodeSetupMas WITH (NOLOCK)
+                    WHERE LocationCode = %s
+                    ORDER BY ValidTo DESC, Code DESC
+                """, [location_code])
+                brow = bcursor.fetchone()
+                if brow:
+                    barcode_setup = {
+                        'setup_code': int(brow[0] or 0),
+                        'increment_type': bool(brow[1]),
+                        'fixed_length': int(brow[2] or 9),
+                    }
+        except Exception:
+            pass
+
         try:
             with connections['transaction'].cursor() as tcursor:
                 tcursor.execute("""
-                    SELECT TOP 100 Entryno, EntryDate, ISNULL(InvNo, ''), SupplierCode
-                    FROM GANESHSSRETAILTRAN.dbo.Trans_Purchase_Mas WITH (NOLOCK)
-                    WHERE LocationCode = %s AND ISNULL(Cancel, 0) = 0
-                    ORDER BY EntryDate DESC, Entryno DESC
+                    SELECT TOP 200 PM.EntryID, PM.Entryno, PM.EntryDate, ISNULL(PM.InvNo, ''),
+                           PM.SupplierCode, ISNULL(SM.Name, '')
+                    FROM GANESHSSRETAILTRAN.dbo.Trans_Purchase_Mas PM WITH (NOLOCK)
+                    LEFT JOIN GANESHSSRETAIL.dbo.SupplierMas SM WITH (NOLOCK) ON SM.Code = PM.SupplierCode
+                    WHERE PM.LocationCode = %s AND ISNULL(PM.Cancel, 0) = 0
+                    ORDER BY PM.EntryDate DESC, PM.Entryno DESC
                 """, [location_code])
                 for idx, r in enumerate(tcursor.fetchall()):
                     if idx == 0:
-                        last_entry_no = r[0] or ''
+                        last_entry_no = r[1] or ''
                     previous_entries.append({
-                        'entry_no': r[0] or '',
-                        'entry_date': r[1].strftime('%Y-%m-%d') if r[1] else '',
-                        'inv_no': r[2] or '',
-                        'supplier_code': r[3] or 0,
+                        'entry_id': r[0] or '',
+                        'entry_no': r[1] or '',
+                        'entry_date': r[2].strftime('%Y-%m-%d') if r[2] else '',
+                        'inv_no': r[3] or '',
+                        'supplier_code': int(r[4] or 0),
+                        'supplier_name': (r[5] or '').strip(),
                     })
         except Exception:
             pass
@@ -215,6 +278,7 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
             'employees': employees,
             'previous_entries': previous_entries,
             'last_entry_no': last_entry_no,
+            'barcode_setup': barcode_setup,
         })
 
     @action(detail=False, methods=['get'], url_path='product-category-config')
@@ -366,130 +430,207 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['get'], url_path='lookup-purchase')
     def lookup_purchase(self, request):
         entry_no = request.query_params.get('entry_no', '').strip()
-        location_code = int(request.query_params.get('location_code', 1))
+        entry_id = request.query_params.get('entry_id', '').strip()
+        location_code = int(request.query_params.get('location_code') or 4)
 
-        if not entry_no:
-            return Response({'success': False, 'message': 'Entry No is required.'}, status=status.HTTP_400_BAD_REQUEST)
+        if not entry_no and not entry_id:
+            return Response({'success': False, 'message': 'Entry No or Entry ID is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        mas = TransPurchaseMas.objects.using('transaction').filter(entry_no=entry_no, location_code=location_code).first()
-        if not mas:
-            return Response({'success': False, 'message': f'Purchase entry {entry_no} not found.'})
+        # Resolve EntryID when only EntryNo is provided
+        with connections['transaction'].cursor() as tcursor:
+            if not entry_id:
+                tcursor.execute("""
+                    SELECT TOP 1 EntryID
+                    FROM GANESHSSRETAILTRAN.dbo.Trans_Purchase_Mas WITH (NOLOCK)
+                    WHERE Entryno = %s AND LocationCode = %s
+                    ORDER BY EntryDate DESC
+                """, [entry_no, location_code])
+                row = tcursor.fetchone()
+                if not row:
+                    return Response({'success': False, 'message': f'Purchase entry {entry_no} not found.'})
+                entry_id = row[0]
 
-        # Load lines
-        dets = TransPurchaseDet.objects.using('transaction').filter(entry_id=mas.entry_id)
-        items = []
-        for d in dets:
-            items.append({
-                'barcode': d.barcode or '',
-                'particulars': d.particulars or '',
-                'product_code': d.product_code,
-                'design_no': d.design_no or '',
-                'qty': float(d.qty),
-                'mtrs': float(d.mtrs),
-                'rate': float(d.rate),
-                'discount_per': float(d.discount_per),
-                'discount': float(d.discount),
-                'landed_cost': float(d.landed_cost),
-                'amount': float(d.amount),
-                'sales_rate': float(d.sales_rate),
-                'mrp': float(d.mrp),
-            })
+            def sp_mode4(table_name):
+                tcursor.execute(
+                    "EXEC SPTRANS_PURCHASE_MAS @MODE=4, @ENTRYID=%s, @LOCATIONCODE=%s, @TABLENAME=%s",
+                    [entry_id, location_code, table_name]
+                )
+                if not tcursor.description:
+                    return []
+                cols = [d[0].upper() for d in tcursor.description]
+                return [dict(zip(cols, r)) for r in tcursor.fetchall()]
 
-        # Load LRs
-        lrs = TransPurchaseLRDet.objects.using('transaction').filter(entry_id=mas.entry_id)
-        lr_items = []
-        for l in lrs:
-            lr_items.append({
-                'transport_code': l.transport_code,
-                'lr_no': l.lr_no,
-                'lr_date': l.lr_date.strftime('%Y-%m-%d') if l.lr_date else '',
-                'no_of_bundles': l.no_of_bundles,
-                'opened': l.opened,
-            })
+            mas_rows = sp_mode4('TRANS_PURCHASE_MAS')
+            if not mas_rows:
+                return Response({'success': False, 'message': f'Purchase entry {entry_no or entry_id} not found.'})
+            m = mas_rows[0]
 
-        # Load Margins/Taxes
+            lr_rows = sp_mode4('LRDET')
+            disc_rows = sp_mode4('DISCOUNTDET')
+            tax_rows = sp_mode4('PURCHASETAXDET')
+            det_rows = sp_mode4('PURCHASEDET')
+            size_rows = sp_mode4('PURCHASESIZEDET')
+            ref_rows = sp_mode4('REFENTRYNO')
+
+        # Lookup TaxTypeMas & Size names for UI display
         tax_name_map = {}
+        size_name_map = {}
         try:
             with connections['default'].cursor() as cursor:
                 cursor.execute("SELECT Code, Name FROM GANESHSSRETAIL.dbo.TaxTypeMas WITH (NOLOCK)")
-                tax_name_map = {r[0]: (r[1] or '').strip() for r in cursor.fetchall()}
+                tax_name_map = {int(r[0]): (r[1] or '').strip() for r in cursor.fetchall()}
+                cursor.execute("SELECT Code, Name FROM GANESHSSRETAIL.dbo.ItemCategoryMas10 WITH (NOLOCK)")
+                size_name_map = {int(r[0]): (r[1] or '').strip() for r in cursor.fetchall()}
         except Exception:
             pass
+
+        # Group size rows by MASENTRYORDERID
+        size_by_det = {}
+        for sr in size_rows:
+            mas_order = int(sr.get('MASENTRYORDERID') or 0)
+            s_code = int(sr.get('SIZEORDER') or 0)
+            size_by_det.setdefault(mas_order, []).append({
+                'barcode': (sr.get('BARCODE') or '').strip(),
+                'size': size_name_map.get(s_code, ''),
+                'size_code': s_code,
+                'qty': float(sr.get('QTY') or 0),
+                'mtrs': float(sr.get('SIZEMTRS') or 0),
+                'net_rate': float(sr.get('NETRATE') or 0),
+                'profit_per': float(sr.get('PROFITPER') or 0),
+                'mrp': float(sr.get('MRP') or 0),
+                'sales_price': float(sr.get('SALESPRICE') or 0),
+                'accepted_rate': float(sr.get('ACCEPTEDRATE') or 0),
+                'actual_received_qty': float(sr.get('ACTUALRECEIVEDQTY') or 0),
+                'star_item': '',
+                'discount_per': float(sr.get('DISCOUNTPERCENT') or 0),
+                'discount_amount': float(sr.get('DISCOUNTRATE') or 0),
+            })
+
+        items = []
+        for d in det_rows:
+            e_order = int(d.get('ENTRYORDERID') or 0)
+            cat_codes = {i: str(int(d.get(f'ITEMCATEGORYCODE{i}') or 0)) for i in range(1, 10) if int(d.get(f'ITEMCATEGORYCODE{i}') or 0) > 0}
+            items.append({
+                'entry_order_id': e_order,
+                'barcode': (d.get('FIXEDCODE') or '').strip(),
+                'particulars': (d.get('PARTICULARS') or '').strip(),
+                'product_code': int(d.get('PRODUCTCODE') or 0),
+                'item_code': int(d.get('ITEMCODE') or 0),
+                'design_no': (d.get('DESIGNNO') or '').strip(),
+                'qty': float(d.get('QTY') or 0),
+                'mtrs': float(d.get('MTRS') or 0),
+                'rate': float(d.get('RATE') or 0),
+                'discount_per': float(d.get('DISCOUNTPER') or 0),
+                'discount': float(d.get('DISCOUNT') or 0),
+                'landed_cost': float(d.get('LANDEDCOST') or 0),
+                'amount': float(d.get('AMOUNT') or 0),
+                'sales_rate': float(d.get('SALESRATE') or 0),
+                'mrp': float(d.get('MRP') or 0),
+                'size_type': (d.get('SIZETYPE') or 'CL').strip(),
+                'from_size_code': int(d.get('FROMSIZECODE') or 1),
+                'to_size_code': int(d.get('TOSIZECODE') or 1),
+                'jump_ratio': int(d.get('JUMPRATIO') or 1),
+                'guarantee': bool(d.get('GURANTEE')),
+                'dry_wash': bool(d.get('DRYWASH')),
+                'category_codes': cat_codes,
+                'purchase_tax1_code': int(d.get('PURCHASETAX1CODE') or 0),
+                'purchase_tax1_per': float(d.get('PURCHASETAX1PERCENT') or 0),
+                'sales_tax1_code': int(d.get('SALESTAX1CODE') or 0),
+                'sales_tax1_per': float(d.get('SALESTAX1PERCENT') or 0),
+                'profit_per': float(d.get('PROFITPER') or 0),
+                'row_discount_per': float(d.get('ROWDISCOUNTPER') or 0),
+                'include_discount': bool(d.get('INCLUDEDISCOUNT')),
+                'accepted_rate': float(d.get('ACTUALPRICE') or d.get('RATE') or 0),
+                'actual_received_qty': float(d.get('ACTUALRECVQTY') or d.get('QTY') or 0),
+                'barcode_type': (d.get('BARCODETYPE') or 'Batch').strip(),
+                'size_rows': size_by_det.get(e_order, []),
+            })
+
+        lr_items = [{
+            'lr_entry_id': (l.get('LRENTRYID') or '').strip(),
+            'transport_code': '',
+            'lr_no': (l.get('LRNO') or '').strip(),
+            'lr_date': _fmt_dt(l.get('LRDATE')),
+            'no_of_bundles': int(l.get('TOTALBUNDLES') or 0),
+            'opened': bool(l.get('OPENED')),
+        } for l in lr_rows]
 
         margin_items = []
-        discount_items = []
-        try:
-            with connections['transaction'].cursor() as tcursor:
-                tcursor.execute("""
-                    SELECT TaxTypeCode, AddorLessType, TaxPercent, TaxonAmount, Amount,
-                           ISNULL(RoundOff, 0), ISNULL(NetAmount, 0), Include, Invoice
-                    FROM GANESHSSRETAILTRAN.dbo.Trans_PurchaseTax_Det WITH (NOLOCK)
-                    WHERE EntryID = %s
-                    ORDER BY EntryOrderID
-                """, [mas.entry_id])
-                for r in tcursor.fetchall():
-                    t_code = int(r[0] or 0)
-                    margin_items.append({
-                        'tax_code': t_code,
-                        'particulars': tax_name_map.get(t_code, 'NON TAX' if t_code == 0 else str(t_code)),
-                        'type': '+' if r[1] else '-',
-                        'percent': float(r[2] or 0),
-                        'amount_on': float(r[3] or 0),
-                        'amount': float(r[4] or 0),
-                        'round_off': float(r[5] or 0),
-                        'net_amount': float(r[6] or 0),
-                        'include': bool(r[7]),
-                        'inv': bool(r[8]),
-                    })
+        for t in tax_rows:
+            t_code = int(t.get('TAXTYPECODE') or 0)
+            margin_items.append({
+                'tax_code': t_code,
+                'particulars': tax_name_map.get(t_code, 'NON TAX' if t_code == 0 else str(t_code)),
+                'type': (t.get('ADDORLESSTYPE') or '+').strip(),
+                'percent': float(t.get('TAXPERCENT') or 0),
+                'amount_on': float(t.get('TAXONAMOUNT') or 0),
+                'amount': float(t.get('AMOUNT') or 0),
+                'round_off': float(t.get('ROUNDOFF') or 0),
+                'net_amount': float(t.get('NETAMOUNT') or 0),
+                'include': bool(t.get('INCLUDE')),
+                'inv': bool(t.get('INVOICE')),
+            })
 
-                tcursor.execute("""
-                    SELECT Days, DiscountPer, isApply
-                    FROM GANESHSSRETAILTRAN.dbo.Trans_PurchaseDiscount_Det WITH (NOLOCK)
-                    WHERE EntryID = %s
-                    ORDER BY EntryOrderID
-                """, [mas.entry_id])
-                for r in tcursor.fetchall():
-                    discount_items.append({
-                        'days': int(r[0] or 0),
-                        'percent': float(r[1] or 0),
-                        'include': bool(r[2]),
-                    })
-        except Exception:
-            pass
+        discount_items = [{
+            'days': int(d.get('DAYS') or 0),
+            'percent': float(d.get('DISCOUNTPER') or 0),
+            'include': True,
+        } for d in disc_rows]
+
+        ref_entry_nos = {
+            'Purchase Return': '',
+            'Credit Note': '',
+            'Debit Note': '',
+            'Rate Diff': '',
+        }
+        note_map = {0: 'Debit Note', 1: 'Credit Note', 2: 'Rate Diff', 3: 'Purchase Return'}
+        for rr in ref_rows:
+            label = note_map.get(int(rr.get('NOTETYPE') if rr.get('NOTETYPE') is not None else -1))
+            if label:
+                ref_entry_nos[label] = (rr.get('ENTRYNO') or '').strip()
+
+        raw_etype = (m.get('ENTRYTYPE') or 'D').strip().upper()
+        ui_etype = 'DIRECT' if raw_etype in ('D', 'DIRECT', '') else raw_etype
 
         return Response({
             'success': True,
             'purchase': {
-                'entry_id': mas.entry_id,
-                'entry_no': mas.entry_no,
-                'entry_date': mas.entry_date.strftime('%Y-%m-%d'),
-                'location_code': mas.location_code,
-                'company_code': mas.company_code,
-                'purchase_type': mas.purchase_type,
-                'entry_type': mas.entry_type or 'DIRECT',
-                'supplier_code': mas.supplier_code,
-                'sub_supplier_code': mas.sub_supplier_code,
-                'inv_no': mas.inv_no or '',
-                'inv_date': mas.inv_date.strftime('%Y-%m-%d') if mas.inv_date else '',
-                'due_date': mas.due_date.strftime('%Y-%m-%d') if mas.due_date else '',
-                'dc_exists': mas.dc_exists,
-                'dc_no': mas.dc_no or '',
-                'dc_date': mas.dc_date.strftime('%Y-%m-%d') if mas.dc_date else '',
-                'agent_code': mas.agent_code,
-                'agent_comm_per': float(mas.agent_comm_per),
-                'allow_row_discount': mas.allow_row_discount,
-                'group_bill_exists': mas.group_bill_exists,
-                'margin_per': float(mas.margin_per),
-                'additional_per': float(mas.additional_per),
-                'item_value': float(mas.item_value),
-                'invoice_value': float(mas.invoice_value),
-                'bill_value': float(mas.bill_value),
-                'remarks': mas.remarks or '',
+                'entry_id': entry_id,
+                'entry_no': (m.get('ENTRYNO') or '').strip(),
+                'entry_date': _fmt_dt(m.get('ENTRYDATE')),
+                'location_code': int(m.get('LOCATIONCODE') or location_code),
+                'company_code': int(m.get('COMPANYCODE') or 1),
+                'purchase_type': int(m.get('PURCHASETYPE') or 1),
+                'entry_type': ui_etype,
+                'supplier_code': int(m.get('SUPPLIERCODE') or 0),
+                'sub_supplier_code': int(m.get('SUBSUPPLIERCODE') or 0),
+                'inv_no': (m.get('INVNO') or '').strip(),
+                'inv_date': _fmt_dt(m.get('INVDATE')),
+                'due_date': _fmt_dt(m.get('DUEDATE')),
+                'dc_exists': bool(m.get('DCEXISTS')),
+                'dc_no': (m.get('DCNO') or '').strip(),
+                'dc_date': _fmt_dt(m.get('DCDATE')),
+                'agent_code': int(m.get('AGENTCODE') or 0),
+                'agent_comm_per': float(m.get('AGENTCOMMPER') or 0),
+                'allow_row_discount': bool(m.get('ALLOWROWDISCOUNT')),
+                'group_bill_exists': bool(m.get('GROUPBILLEXISTS')),
+                'allow_partial': bool(m.get('ALLOWPARTIAL')),
+                'margin_per': float(m.get('MARGINPER') or 0),
+                'additional_per': float(m.get('ADDITIONALPER') or 0),
+                'item_value': float(m.get('ITEMVALUE') or 0),
+                'invoice_value': float(m.get('INVOICEVALUE') or 0),
+                'bill_value': float(m.get('BILLVALUE') or 0),
+                'cash_inv_amt': float(m.get('CASHINVAMT') or 0),
+                'posted_by': int(m.get('POSTEDBY') or 1),
+                'acc_location_code': int(m.get('ACCLOCATIONCODE') or 0),
+                'acc_company_code': int(m.get('ACCCOMPANYCODE') or 0),
+                'remarks': (m.get('REMARKS') or '').strip(),
             },
             'items': items,
             'lr_details': lr_items,
             'margin_details': margin_items,
             'discount_details': discount_items,
+            'ref_entry_nos': ref_entry_nos,
         })
 
     @action(detail=False, methods=['post'], url_path='save-purchase')
@@ -499,156 +640,431 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         data = serializer.validated_data
-        location_code = data['location_code']
-        company_code = data.get('company_code', 1)
-        purchase_type = data.get('purchase_type', 1)
-        entry_type = data.get('entry_type') or 'DIRECT'
-        supplier_code = data['supplier_code']
-        sub_supplier_code = data.get('sub_supplier_code', 0)
+        mode = int(data.get('mode', 0) or 0)
+        entry_id = (data.get('entry_id') or '').strip()
+        entry_no = (data.get('entry_no') or '').strip()
+        location_code = int(data['location_code'])
+        company_code = int(data.get('company_code', 1) or 1)
+        purchase_type = int(data.get('purchase_type', 1) or 1)
+        entry_type = _norm_entry_type(data.get('entry_type', 'DIRECT'))
+        supplier_code = int(data['supplier_code'])
+        sub_supplier_code = int(data.get('sub_supplier_code', 0) or 0)
         entry_date = data.get('entry_date') or timezone.now()
-        inv_no = data.get('inv_no', '')
-        inv_date = data.get('inv_date')
-        due_date = data.get('due_date')
-        dc_exists = data.get('dc_exists', False)
-        dc_no = data.get('dc_no', '')
-        dc_date = data.get('dc_date')
-        agent_code = data.get('agent_code', 0)
+        entry_date_str = _fmt_dt(entry_date)
+        inv_no = (data.get('inv_no') or '').strip()
+        inv_date = data.get('inv_date') or entry_date
+        inv_date_str = _fmt_dt(inv_date)
+        due_date = data.get('due_date') or inv_date
+        due_date_str = _fmt_dt(due_date)
+        dc_exists = bool(data.get('dc_exists', False))
+        dc_no = (data.get('dc_no') or '').strip()
+        dc_date = data.get('dc_date') if dc_exists else None
+        agent_code = int(data.get('agent_code', 0) or 0)
         agent_comm_per = Decimal(str(data.get('agent_comm_per', 0)))
-        allow_row_discount = data.get('allow_row_discount', False)
-        group_bill_exists = data.get('group_bill_exists', False)
+        allow_row_discount = bool(data.get('allow_row_discount', False))
+        group_bill_exists = bool(data.get('group_bill_exists', False))
+        allow_partial = bool(data.get('allow_partial', False))
         margin_per = Decimal(str(data.get('margin_per', 0)))
         additional_per = Decimal(str(data.get('additional_per', 0)))
-        remarks = data.get('remarks', '')
+        cash_inv_amt = Decimal(str(data.get('cash_inv_amt', 0)))
+        cash_bill_amt = Decimal(str(data.get('cash_bill_amt', 0)))
+        posted_by = int(data.get('posted_by', 1) or 1)
+        acc_location_code = int(data.get('acc_location_code', 0) or location_code)
+        acc_company_code = int(data.get('acc_company_code', 0) or company_code)
+        user_id = int(data.get('user_id', 1) or 1)
+        remarks = (data.get('remarks') or '').strip()
         items = data.get('items', [])
         lr_details = data.get('lr_details', [])
         margin_details = data.get('margin_details', [])
         discount_details = data.get('discount_details', [])
 
+        if mode == 1 and not entry_id:
+            return Response(
+                {'success': False, 'message': 'Please select a Purchase Entry No. to update.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
         computed_item_val = sum(Decimal(str(it.get('amount', 0))) for it in items)
         total_item_val = Decimal(str(data.get('item_value', 0))) or computed_item_val
         invoice_val = Decimal(str(data.get('invoice_value', 0))) or total_item_val
 
-        with transaction.atomic(using='transaction'):
-            count = TransPurchaseMas.objects.using('transaction').filter(location_code=location_code).count()
-            entry_no = f"PE-{count + 1:05d}"
-            entry_id = f"PE-{location_code}-{count + 1:05d}"
+        # Lookup active BarcodeSetupMas parameters for SPTRANS_PURCHASESIZE_DET
+        setup_code, increment_type, char_length = 0, 0, 9
+        try:
+            with connections['default'].cursor() as bcursor:
+                bcursor.execute("""
+                    SELECT TOP 1 Code, ISNULL(IncrementType, 0), ISNULL(FixedLength, 9)
+                    FROM GANESHSSRETAIL.dbo.BarcodeSetupMas WITH (NOLOCK)
+                    WHERE LocationCode = %s
+                    ORDER BY ValidTo DESC, Code DESC
+                """, [location_code])
+                brow = bcursor.fetchone()
+                if brow:
+                    setup_code = int(brow[0] or 0)
+                    increment_type = 1 if brow[1] else 0
+                    char_length = int(brow[2] or 9)
+        except Exception:
+            pass
 
-            TransPurchaseMas.objects.using('transaction').create(
-                entry_id=entry_id,
-                entry_no=entry_no,
-                entry_date=entry_date,
-                location_code=location_code,
-                company_code=company_code,
-                purchase_type=purchase_type,
-                entry_type=entry_type,
-                supplier_code=supplier_code,
-                sub_supplier_code=sub_supplier_code,
-                inv_no=inv_no,
-                inv_date=inv_date,
-                due_date=due_date,
-                dc_exists=dc_exists,
-                dc_no=dc_no,
-                dc_date=dc_date,
-                agent_code=agent_code,
-                agent_comm_per=agent_comm_per,
-                allow_row_discount=allow_row_discount,
-                group_bill_exists=group_bill_exists,
-                margin_per=margin_per,
-                item_value=total_item_val,
-                invoice_value=invoice_val,
-                bill_value=invoice_val,
-                invoice_amt=invoice_val,
-                additional_per=additional_per,
-                remarks=remarks,
-                system_name='WEB-ERP',
-                user_id=1,
-                cancel=0,
-                verified=False,
-                edited=False,
-                uploaded=0
+        # Build SP-compliant <ROOT> XML for SPTRANS_PURCHASE_MAS
+        xml_parts = ['<ROOT>']
+        if mode == 1 and entry_id:
+            xml_parts.append(f'<UNQFLD><ENTRYID>{_xml_val(entry_id)}</ENTRYID></UNQFLD>')
+        else:
+            xml_parts.append('<UNQFLD><ENTRYID></ENTRYID></UNQFLD>')
+
+        for idx, lr in enumerate(lr_details, 1):
+            lr_eid = (lr.get('lr_entry_id') or '').strip()
+            if lr_eid:
+                xml_parts.append(
+                    f'<LRDET>'
+                    f'<ENTRYORDERID>{idx}</ENTRYORDERID>'
+                    f'<LRENTRYID>{_xml_val(lr_eid)}</LRENTRYID>'
+                    f'<OPENED>{1 if lr.get("opened") else 0}</OPENED>'
+                    f'</LRDET>'
+                )
+
+        for idx, disc in enumerate(discount_details, 1):
+            days_val = int(disc.get('days', 0) or 0)
+            pct_val = Decimal(str(disc.get('percent', 0)))
+            if days_val > 0 or pct_val > 0:
+                xml_parts.append(
+                    f'<DISCOUNTDET>'
+                    f'<ENTRYORDERID>{idx}</ENTRYORDERID>'
+                    f'<DAYS>{days_val}</DAYS>'
+                    f'<DISCOUNTPER>{pct_val}</DISCOUNTPER>'
+                    f'</DISCOUNTDET>'
+                )
+
+        for idx, m in enumerate(margin_details, 1):
+            t_code = int(m.get('tax_code', 0) or 0)
+            add_less = '-' if str(m.get('type', '+')).strip() == '-' else '+'
+            net_amt = Decimal(str(m.get('net_amount', 0)))
+            if t_code > 0 or net_amt != 0:
+                xml_parts.append(
+                    f'<PURCHASETAXDET>'
+                    f'<ENTRYORDERID>{idx}</ENTRYORDERID>'
+                    f'<ENTRYTYPE>{_xml_val(entry_type)}</ENTRYTYPE>'
+                    f'<TAXTYPECODE>{t_code}</TAXTYPECODE>'
+                    f'<ADDORLESSTYPE>{_xml_val(add_less)}</ADDORLESSTYPE>'
+                    f'<TAXONAMOUNT>{Decimal(str(m.get("amount_on", 0)))}</TAXONAMOUNT>'
+                    f'<TAXPERCENT>{Decimal(str(m.get("percent", 0)))}</TAXPERCENT>'
+                    f'<AMOUNT>{Decimal(str(m.get("amount", 0)))}</AMOUNT>'
+                    f'<ROUNDOFF>{Decimal(str(m.get("round_off", 0)))}</ROUNDOFF>'
+                    f'<NETAMOUNT>{net_amt}</NETAMOUNT>'
+                    f'<INCLUDE>{_xml_val(bool(m.get("include", False)))}</INCLUDE>'
+                    f'<INVOICE>{_xml_val(bool(m.get("inv", True)))}</INVOICE>'
+                    f'</PURCHASETAXDET>'
+                )
+
+        size_order_id = 0
+        total_barcode_count = 0
+        for idx, it in enumerate(items, 1):
+            qty = Decimal(str(it.get('qty', 0)))
+            rate = Decimal(str(it.get('rate', 0)))
+            amt = Decimal(str(it.get('amount', qty * rate)))
+            size_type = _norm_size_type(it.get('size_type', 'CL'))
+            cat_codes = it.get('category_codes') or {}
+            cats = [int(cat_codes.get(str(c), cat_codes.get(c, 0)) or 0) for c in range(1, 10)]
+            bc_type = (it.get('barcode_type') or 'Batch').strip() or 'Batch'
+            landed = Decimal(str(it.get('landed_cost', rate) or rate))
+            mrp = Decimal(str(it.get('mrp', rate) or rate))
+            sales_rate = Decimal(str(it.get('sales_rate', rate) or rate))
+            prof_per = Decimal(str(it.get('profit_per', 0)))
+            disc_per = Decimal(str(it.get('discount_per', 0)))
+            disc_amt = Decimal(str(it.get('discount', 0)))
+            ptax1_code = int(it.get('purchase_tax1_code', 0) or 0)
+            ptax1_per = Decimal(str(it.get('purchase_tax1_per', 0)))
+            stax1_code = int(it.get('sales_tax1_code', 0) or 0)
+            stax1_per = Decimal(str(it.get('sales_tax1_per', 0)))
+            acc_rate = Decimal(str(it.get('accepted_rate', rate) or rate))
+            act_qty = Decimal(str(it.get('actual_received_qty', qty) or qty))
+
+            xml_parts.append(
+                f'<PURCHASEDET>'
+                f'<ENTRYORDERID>{idx}</ENTRYORDERID>'
+                f'<FIXEDCODE>{_xml_val(it.get("barcode") or "0")}</FIXEDCODE>'
+                f'<PRODUCTCODE>{int(it.get("product_code", 1) or 1)}</PRODUCTCODE>'
+                f'<ITEMCODE>{int(it.get("item_code", 1) or 1)}</ITEMCODE>'
+                f'<PARTICULARS>{_xml_val(it.get("particulars") or "")}</PARTICULARS>'
+                f'<DESIGNNO>{_xml_val(it.get("design_no") or "")}</DESIGNNO>'
+                f'<ORDERQTY>0</ORDERQTY><ORDERRATE>0</ORDERRATE>'
+                f'<QTY>{qty}</QTY><RATE>{rate}</RATE>'
+                f'<INCLUDEDISCOUNT>{_xml_val(bool(it.get("include_discount", True)))}</INCLUDEDISCOUNT>'
+                f'<INCLUDEFIXEDDISCOUNT>{_xml_val(bool(it.get("include_fixed_discount", True)))}</INCLUDEFIXEDDISCOUNT>'
+                f'<DISCOUNTPER>{disc_per}</DISCOUNTPER><DISCOUNT>{disc_amt}</DISCOUNT>'
+                f'<ROWDISCOUNTPER>{Decimal(str(it.get("row_discount_per", 0)))}</ROWDISCOUNTPER><ROWDISCOUNT>0</ROWDISCOUNT>'
+                f'<LANDEDCOST>{landed}</LANDEDCOST><AMOUNT>{amt}</AMOUNT><BILLRATE>{rate}</BILLRATE>'
+                f'<MATRIXCOLS>{int(it.get("matrix_cols", 0) or 0)}</MATRIXCOLS>'
+                + ''.join(f'<ITEMCATEGORYCODE{ci+1}>{cats[ci]}</ITEMCATEGORYCODE{ci+1}>' for ci in range(9))
+                + f'<SIZETYPE>{_xml_val(size_type)}</SIZETYPE>'
+                f'<FROMSIZECODE>{int(it.get("from_size_code", 1) or 1)}</FROMSIZECODE>'
+                f'<TOSIZECODE>{int(it.get("to_size_code", 1) or 1)}</TOSIZECODE>'
+                f'<JUMPRATIO>{int(it.get("jump_ratio", 1) or 1)}</JUMPRATIO>'
+                f'<DOUBLESIZECODE>0</DOUBLESIZECODE>'
+                f'<GURANTEE>{_xml_val(bool(it.get("guarantee", False)))}</GURANTEE>'
+                f'<DRYWASH>{_xml_val(bool(it.get("dry_wash", False)))}</DRYWASH>'
+                f'<PURCHASETAX1CODE>{ptax1_code}</PURCHASETAX1CODE><PURCHASETAX2CODE>0</PURCHASETAX2CODE><PURCHASETAX3CODE>0</PURCHASETAX3CODE>'
+                f'<PURCHASETAX1PERCENT>{ptax1_per}</PURCHASETAX1PERCENT><PURCHASETAX2PERCENT>0</PURCHASETAX2PERCENT><PURCHASETAX3PERCENT>0</PURCHASETAX3PERCENT>'
+                f'<PURCHASETAX1AMT>0</PURCHASETAX1AMT><PURCHASETAX2AMT>0</PURCHASETAX2AMT><PURCHASETAX3AMT>0</PURCHASETAX3AMT>'
+                f'<SALESTAX1CODE>{stax1_code}</SALESTAX1CODE><SALESTAX2CODE>0</SALESTAX2CODE><SALESTAX3CODE>0</SALESTAX3CODE>'
+                f'<SALESTAX1PERCENT>{stax1_per}</SALESTAX1PERCENT><SALESTAX2PERCENT>0</SALESTAX2PERCENT><SALESTAX3PERCENT>0</SALESTAX3PERCENT>'
+                f'<GROUPTAXEXISTS>FALSE</GROUPTAXEXISTS>'
+                f'<PROFITPER>{prof_per}</PROFITPER><MRP>{mrp}</MRP>'
+                f'<SALESDISCOUNTPER>{disc_per}</SALESDISCOUNTPER><SALESDISCOUNT>{disc_amt}</SALESDISCOUNT>'
+                f'<FIXEDDISCOUNTPER>0</FIXEDDISCOUNTPER><FIXEDDISCOUNT>0</FIXEDDISCOUNT>'
+                f'<SIZEDIFFPER>0</SIZEDIFFPER><SIZEDIFFAMT>0</SIZEDIFFAMT>'
+                f'<WHOLESALEPROFITPER>{prof_per}</WHOLESALEPROFITPER><WHOLESALEAMT>0</WHOLESALEAMT>'
+                f'<SALESRATE>{sales_rate}</SALESRATE><WHOLESALERATE>{sales_rate}</WHOLESALERATE>'
+                f'<ACTUALPRICE>{acc_rate}</ACTUALPRICE><ACTUALRECVQTY>{act_qty}</ACTUALRECVQTY>'
+                f'<IMAGENAME>{_xml_val(it.get("image_name") or "")}</IMAGENAME>'
+                f'<REFENTRYID></REFENTRYID>'
+                f'<BARCODETYPE>{_xml_val(bc_type)}</BARCODETYPE>'
+                f'</PURCHASEDET>'
             )
 
-            # Insert Lines
-            for idx, it in enumerate(items, 1):
-                qty = Decimal(str(it.get('qty', 1)))
-                rate = Decimal(str(it.get('rate', 0)))
-                amt = Decimal(str(it.get('amount', qty * rate)))
-                TransPurchaseDet.objects.using('transaction').create(
-                    entry_id=entry_id,
-                    entry_no=entry_no,
-                    entry_date=entry_date,
-                    entry_order_id=idx,
-                    barcode=it.get('barcode', ''),
-                    particulars=it.get('particulars', ''),
-                    product_code=it.get('product_code', 1),
-                    item_code=it.get('item_code', 1),
-                    design_no=it.get('design_no', ''),
-                    qty=qty,
-                    mtrs=Decimal(str(it.get('mtrs', 0))),
-                    rate=rate,
-                    discount_per=Decimal(str(it.get('discount_per', 0))),
-                    discount=Decimal(str(it.get('discount', 0))),
-                    landed_cost=Decimal(str(it.get('landed_cost', rate))),
-                    amount=amt,
-                    sales_rate=Decimal(str(it.get('sales_rate', rate))),
-                    mrp=Decimal(str(it.get('mrp', rate)))
+            s_rows = it.get('size_rows') or []
+            if not s_rows:
+                s_rows = [{
+                    'barcode': it.get('barcode') or '',
+                    'size_code': int(it.get('from_size_code', 1) or 1),
+                    'qty': qty,
+                    'mtrs': Decimal('1'),
+                    'net_rate': landed,
+                    'profit_per': prof_per,
+                    'mrp': mrp,
+                    'sales_price': sales_rate,
+                    'accepted_rate': acc_rate,
+                    'actual_received_qty': act_qty,
+                    'discount_per': disc_per,
+                    'discount_amount': disc_amt,
+                }]
+
+            for sr in s_rows:
+                size_order_id += 1
+                total_barcode_count += 1
+                sr_qty = Decimal(str(sr.get('qty', 0)))
+                sr_act_qty = Decimal(str(sr.get('actual_received_qty', sr_qty) or sr_qty))
+                sr_net = Decimal(str(sr.get('net_rate', landed) or landed))
+                sr_mrp = Decimal(str(sr.get('mrp', mrp) or mrp))
+                sr_sp = Decimal(str(sr.get('sales_price', sales_rate) or sales_rate))
+                sr_acc = Decimal(str(sr.get('accepted_rate', acc_rate) or acc_rate))
+                sr_prof = Decimal(str(sr.get('profit_per', prof_per) or prof_per))
+                sr_bc = (sr.get('barcode') or '').strip()
+                xml_parts.append(
+                    f'<PURCHASESIZEDET>'
+                    f'<ENTRYORDERID>{size_order_id}</ENTRYORDERID>'
+                    f'<MASENTRYORDERID>{idx}</MASENTRYORDERID>'
+                    f'<REFCODE>{_xml_val(sr_bc)}</REFCODE>'
+                    f'<BARCODE>{_xml_val(sr_bc)}</BARCODE>'
+                    + ''.join(f'<VALUEITEMCATEGORY{ci+1}>{cats[ci]}</VALUEITEMCATEGORY{ci+1}>' for ci in range(9))
+                    + f'<SIZEORDER>{int(sr.get("size_code", 1) or 1)}</SIZEORDER>'
+                    f'<QTY>{sr_qty}</QTY><SIZEMTRS>{Decimal(str(sr.get("mtrs", 1) or 1))}</SIZEMTRS><RETQTY>0</RETQTY>'
+                    f'<HIDENETRATE>{sr_net}</HIDENETRATE>'
+                    f'<PURCHASEROWDISCOUNTPERCENT>0</PURCHASEROWDISCOUNTPERCENT><PURCHASEROWDISCOUNTAMOUNT>0</PURCHASEROWDISCOUNTAMOUNT>'
+                    f'<HIDEPROFITPERCENT>{sr_prof}</HIDEPROFITPERCENT><MRP>{sr_mrp}</MRP>'
+                    f'<DISCOUNTPERCENT>{Decimal(str(sr.get("discount_per", 0)))}</DISCOUNTPERCENT>'
+                    f'<DISCOUNTRATE>{Decimal(str(sr.get("discount_amount", 0)))}</DISCOUNTRATE>'
+                    f'<FIXEDDISCOUNTPERCENT>0</FIXEDDISCOUNTPERCENT><FIXEDDISCOUNTRATE>0</FIXEDDISCOUNTRATE>'
+                    f'<HIDESALESPRICE>{sr_sp}</HIDESALESPRICE><ACCEPTEDRATE>{sr_acc}</ACCEPTEDRATE>'
+                    f'<ACTUALRECEIVEDQTY>{sr_act_qty}</ACTUALRECEIVEDQTY><ACTUALRECEIVEDMTRS>1</ACTUALRECEIVEDMTRS>'
+                    f'<OFFERQTY>0</OFFERQTY><OFFERMTRS>1</OFFERMTRS>'
+                    f'<WHOLESALEPROFITPERCENT>{sr_prof}</WHOLESALEPROFITPERCENT><WHOLESALEPROFITAMOUNT>0</WHOLESALEPROFITAMOUNT>'
+                    f'<WHOLESALEPRICE>{sr_sp}</WHOLESALEPRICE>'
+                    f'<GUARANTEE>{_xml_val(bool(it.get("guarantee", False)))}</GUARANTEE>'
+                    f'<DRYWASH>{_xml_val(bool(it.get("dry_wash", False)))}</DRYWASH>'
+                    f'<BARCODECOUNT>{total_barcode_count}</BARCODECOUNT>'
+                    f'<DETENTRYORDERID>{size_order_id}</DETENTRYORDERID>'
+                    f'<BARCODETYPE>{_xml_val(bc_type.upper())}</BARCODETYPE>'
+                    f'<STOCKIN>0</STOCKIN>'
+                    f'</PURCHASESIZEDET>'
                 )
 
-            # Insert LR
-            for idx, lr in enumerate(lr_details, 1):
-                TransPurchaseLRDet.objects.using('transaction').create(
-                    entry_id=entry_id,
-                    entry_no=entry_no,
-                    entry_order_id=idx,
-                    transport_code=lr.get('transport_code', 0),
-                    lr_no=lr.get('lr_no', ''),
-                    lr_date=lr.get('lr_date') or entry_date,
-                    no_of_bundles=lr.get('no_of_bundles', 0),
-                    opened=lr.get('opened', False)
-                )
+        xml_parts.append('</ROOT>')
+        details_xml = ''.join(xml_parts)
 
-            # Insert Margins / Taxes & Discounts via exact SQL schema columns
+        with transaction.atomic(using='transaction'):
             with connections['transaction'].cursor() as tcursor:
-                for idx, m in enumerate(margin_details, 1):
-                    t_code = int(m.get('tax_code', 0) or 0)
-                    add_less = 0 if str(m.get('type', '+')).strip() == '-' else 1
-                    tcursor.execute("""
-                        INSERT INTO GANESHSSRETAILTRAN.dbo.Trans_PurchaseTax_Det
-                        (EntryID, Entryno, EntryDate, EntryOrderID, EntryType, TaxTypeCode,
-                         AddorLessType, TaxonAmount, TaxPercent, Amount, RoundOff, NetAmount,
-                         Include, Cancel, Verified, Edited, LocationCode, Uploaded, Invoice)
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 0, 0, 0, %s, 0, %s)
-                    """, [
-                        entry_id, entry_no, entry_date, idx, entry_type, t_code,
-                        add_less, Decimal(str(m.get('amount_on', 0))),
-                        Decimal(str(m.get('percent', 0))),
-                        Decimal(str(m.get('amount', 0))),
-                        Decimal(str(m.get('round_off', 0))),
-                        Decimal(str(m.get('net_amount', 0))),
-                        1 if m.get('include', False) else 0,
-                        location_code,
-                        1 if m.get('inv', True) else 0,
-                    ])
+                tcursor.execute("""
+                    DECLARE @OUT_ENTRYNO VARCHAR(15) = %s;
+                    DECLARE @OUT_ERR INT = 0;
+                    EXEC SPTRANS_PURCHASE_MAS
+                        @MODE = %s,
+                        @LOCATIONCODE = %s,
+                        @COMPANYCODE = %s,
+                        @PURCHASETYPE = %s,
+                        @ENTRYID = %s,
+                        @ENTRYNO = @OUT_ENTRYNO OUTPUT,
+                        @ENTRYDATE = %s,
+                        @ENTRYTYPE = %s,
+                        @SUPPLIERCODE = %s,
+                        @SUBSUPPLIERCODE = %s,
+                        @INVNO = %s,
+                        @INVDATE = %s,
+                        @DUEDATE = %s,
+                        @DCEXISTS = %s,
+                        @DCNO = %s,
+                        @DCDATE = %s,
+                        @AGENTCODE = %s,
+                        @AGENTCOMMPER = %s,
+                        @ALLOWROWDISCOUNT = %s,
+                        @GROUPBILLEXISTS = %s,
+                        @ALLOWPARTIAL = %s,
+                        @MARGINPER = %s,
+                        @ITEMVALUE = %s,
+                        @INVOICEVALUE = %s,
+                        @BILLVALUE = %s,
+                        @INVOICEAMT = %s,
+                        @ADDITIONALPER = %s,
+                        @CASHINVAMT = %s,
+                        @CASHBILLAMT = %s,
+                        @REMARKS = %s,
+                        @USERID = %s,
+                        @POSTEDBY = %s,
+                        @ACCLOCATIONCODE = %s,
+                        @ACCCOMPANYCODE = %s,
+                        @SYSTEMNAME = 'WEB-ERP',
+                        @DETAILS = %s,
+                        @SETUPCODE = %s,
+                        @INCREMENTTYPE = %s,
+                        @CHARLENGTH = %s,
+                        @TOTALBARCODE = %s,
+                        @ENTRYNOTYPE = 0,
+                        @GENERATEENTRYID = %s,
+                        @ISEXPORT = 0,
+                        @CANCEL = 0,
+                        @ERR = @OUT_ERR OUTPUT;
+                    SELECT @OUT_ENTRYNO AS ENTRYNO, @OUT_ERR AS ERR;
+                """, [
+                    entry_no,
+                    mode,
+                    location_code,
+                    company_code,
+                    purchase_type,
+                    entry_id,
+                    entry_date_str,
+                    entry_type,
+                    supplier_code,
+                    sub_supplier_code,
+                    inv_no,
+                    inv_date_str,
+                    due_date_str,
+                    1 if dc_exists else 0,
+                    dc_no,
+                    _fmt_dt(dc_date) if dc_date else None,
+                    agent_code,
+                    agent_comm_per,
+                    1 if allow_row_discount else 0,
+                    1 if group_bill_exists else 0,
+                    1 if allow_partial else 0,
+                    margin_per,
+                    total_item_val,
+                    invoice_val,
+                    invoice_val,
+                    invoice_val,
+                    additional_per,
+                    cash_inv_amt,
+                    cash_bill_amt,
+                    remarks,
+                    user_id,
+                    posted_by,
+                    acc_location_code,
+                    acc_company_code,
+                    details_xml,
+                    setup_code,
+                    increment_type,
+                    char_length,
+                    total_barcode_count,
+                    1 if mode == 0 else 0,
+                ])
+                res_row = None
+                if tcursor.description:
+                    rows = tcursor.fetchall()
+                    if rows:
+                        res_row = rows[0]
+                while tcursor.nextset():
+                    if tcursor.description:
+                        cols = [d[0].upper() for d in tcursor.description]
+                        rows = tcursor.fetchall()
+                        if rows and 'ENTRYNO' in cols and 'ERR' in cols:
+                            res_row = (rows[0][cols.index('ENTRYNO')], rows[0][cols.index('ERR')])
 
-                for idx, disc in enumerate(discount_details, 1):
+                out_entry_no = (res_row[0] or entry_no).strip() if res_row else entry_no
+                out_err = int(res_row[1] or 0) if res_row else 0
+                if out_err != 0:
+                    raise Exception(f'SPTRANS_PURCHASE_MAS returned error code {out_err}')
+
+                # Fetch generated EntryID for Mode 0
+                if mode == 0 and out_entry_no:
                     tcursor.execute("""
-                        INSERT INTO GANESHSSRETAILTRAN.dbo.Trans_PurchaseDiscount_Det
-                        (EntryID, Entryno, EntryDate, EntryOrderID, Days, DiscountPer,
-                         isApply, Cancel, Verified, Edited, LocationCode, Uploaded)
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, 0, 0, 0, %s, 0)
-                    """, [
-                        entry_id, entry_no, entry_date, idx,
-                        int(disc.get('days', 0) or 0),
-                        Decimal(str(disc.get('percent', 0))),
-                        1 if disc.get('include', False) else 0,
-                        location_code,
-                    ])
+                        SELECT TOP 1 EntryID FROM GANESHSSRETAILTRAN.dbo.Trans_Purchase_Mas WITH (NOLOCK)
+                        WHERE Entryno = %s AND LocationCode = %s
+                        ORDER BY UserEntryDateTime DESC
+                    """, [out_entry_no, location_code])
+                    eid_row = tcursor.fetchone()
+                    if eid_row:
+                        entry_id = eid_row[0]
+
+        action_label = 'updated' if mode == 1 else 'saved'
+        return Response({
+            'success': True,
+            'message': f'Purchase Entry {out_entry_no} {action_label} successfully.',
+            'entry_no': out_entry_no,
+            'entry_id': entry_id,
+        })
+
+    @action(detail=False, methods=['post'], url_path='cancel-purchase')
+    def cancel_purchase(self, request):
+        serializer = PurchaseEntryCancelSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        data = serializer.validated_data
+        entry_id = data['entry_id'].strip()
+        entry_no = (data.get('entry_no') or '').strip()
+        location_code = int(data.get('location_code', 4) or 4)
+        user_id = int(data.get('user_id', 1) or 1)
+        details_xml = f'<ROOT><UNQFLD><ENTRYID>{_xml_val(entry_id)}</ENTRYID></UNQFLD></ROOT>'
+
+        with transaction.atomic(using='transaction'):
+            with connections['transaction'].cursor() as tcursor:
+                tcursor.execute("""
+                    DECLARE @OUT_ENTRYNO VARCHAR(15) = %s;
+                    DECLARE @OUT_ERR INT = 0;
+                    EXEC SPTRANS_PURCHASE_MAS
+                        @MODE = 2,
+                        @LOCATIONCODE = %s,
+                        @ENTRYID = %s,
+                        @ENTRYNO = @OUT_ENTRYNO OUTPUT,
+                        @CANCEL = 1,
+                        @USERID = %s,
+                        @DETAILS = %s,
+                        @SYSTEMNAME = 'WEB-ERP',
+                        @GENERATEENTRYID = 0,
+                        @ERR = @OUT_ERR OUTPUT;
+                    SELECT @OUT_ENTRYNO AS ENTRYNO, @OUT_ERR AS ERR;
+                """, [entry_no, location_code, entry_id, user_id, details_xml])
+                res_row = None
+                if tcursor.description:
+                    rows = tcursor.fetchall()
+                    if rows:
+                        res_row = rows[0]
+                while tcursor.nextset():
+                    if tcursor.description:
+                        cols = [d[0].upper() for d in tcursor.description]
+                        rows = tcursor.fetchall()
+                        if rows and 'ENTRYNO' in cols and 'ERR' in cols:
+                            res_row = (rows[0][cols.index('ENTRYNO')], rows[0][cols.index('ERR')])
+
+                out_err = int(res_row[1] or 0) if res_row else 0
+                if out_err != 0:
+                    raise Exception(f'SPTRANS_PURCHASE_MAS cancel failed with code {out_err}')
 
         return Response({
             'success': True,
-            'message': f'Purchase Entry {entry_no} saved successfully.',
-            'entry_no': entry_no,
+            'message': f'Purchase Entry {entry_no or entry_id} cancelled successfully.',
             'entry_id': entry_id,
+            'entry_no': entry_no,
         })
 
 

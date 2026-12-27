@@ -1339,6 +1339,172 @@
   text-overflow: ellipsis;
 }
 
+/* ================================================================
+   TOP MODE TOOLBAR (Add {F2}, Edit {F3}, Cancel {F6}, View {F7}, Exit {Ctrl+F4})
+   ================================================================ */
+.pe-mode-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #faf8f2 0%, #ebe6da 100%);
+  border: 1px solid #d5cebd;
+  border-radius: 2px;
+  padding: 3px 6px;
+  margin-bottom: 4px;
+  flex: 0 0 auto;
+}
+
+.pe-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1f1f1f;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pe-mode-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff3c4 0%, #ffe08a 100%);
+  border-color: #d4a63a;
+}
+
+.pe-mode-btn:disabled {
+  color: #9e998e;
+  cursor: default;
+  opacity: 0.72;
+}
+
+/* Floating 3-Column Purchase Entry No. Popup (ENTRYNO | ENTRYDATE | NAME) */
+.pe-entry-popup {
+  position: fixed;
+  z-index: 2600;
+  width: 390px;
+  background: #ffffff;
+  border: 1px solid #7f7868;
+  box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+}
+
+.pe-entry-head,
+.pe-entry-row {
+  display: grid;
+  grid-template-columns: 1.05fr 0.85fr 1.65fr;
+  font-size: 11px;
+}
+
+.pe-entry-head {
+  background: linear-gradient(180deg, #faf7f0 0%, #e7dfd0 100%);
+  border-bottom: 1px solid #b8b09c;
+  font-weight: 600;
+  color: #222;
+}
+
+.pe-entry-head span {
+  padding: 3px 6px;
+  border-right: 1px solid #cfc8b6;
+  white-space: nowrap;
+}
+
+.pe-entry-head span:last-child {
+  border-right: none;
+}
+
+.pe-entry-filter-row {
+  display: grid;
+  grid-template-columns: 1.05fr 0.85fr 1.65fr;
+  border-bottom: 1px solid #cfc8b6;
+  background: #faf9f5;
+  padding: 2px;
+  gap: 2px;
+}
+
+.pe-entry-filter-row input {
+  width: 100%;
+  height: 19px;
+  border: 1px solid #c5bfb0;
+  font-size: 10.5px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.pe-entry-list {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.pe-entry-row {
+  cursor: pointer;
+  border-bottom: 1px solid #f2efe7;
+}
+
+.pe-entry-row:hover,
+.pe-entry-row.selected {
+  background: #3367d6;
+  color: #ffffff;
+}
+
+.pe-entry-row span {
+  padding: 2px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Mode Warning Confirmation Dialog (Screenshot 2) */
+.pe-warn-dialog {
+  width: 390px;
+  background: #f3f0e8;
+  border: 2px solid #8a7e6e;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.pe-warn-body {
+  padding: 16px 18px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pe-warn-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #1f1f1f;
+}
+
+.pe-question-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #6ba8ff, #1d57b8);
+  color: #fff;
+  font-weight: 700;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.pe-warn-btns {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+
 
 
 

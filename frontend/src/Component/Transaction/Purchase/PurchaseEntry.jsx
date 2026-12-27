@@ -236,13 +236,110 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
   const empPopupRef = useRef(null);
   const xmlInputRef = useRef(null);
 
-  // Recall / Updation & Status
+  // Recall / Updation, Mode Toolbar & Status
+  const [entryMode, setEntryMode] = useState(isUpdation ? "edit" : "add"); // "add" | "edit" | "cancel" | "view"
+  const [entryId, setEntryId] = useState("");
+  const [modeWarning, setModeWarning] = useState({ open: false, targetMode: null });
+  const [entryPopup, setEntryPopup] = useState({ open: false, top: 0, left: 0 });
+  const [entryFilters, setEntryFilters] = useState({ entry_no: "", entry_date: "", supplier_name: "" });
+  const entryPopupRef = useRef(null);
   const [recallEntryNo, setRecallEntryNo] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleClose = onClose || onExit || (() => { });
+
+  const MODE_LABELS = { add: "Add", edit: "Edit", cancel: "Cancel", view: "View" };
+
+  const resetFormForMode = (targetMode) => {
+    setEntryId("");
+    setEntryNo("");
+    setRecallEntryNo("");
+    setSelectedSupplier("");
+    setSelectedSubSupplier("");
+    setSupplierAddress("");
+    setEntryType("DIRECT");
+    setTemplate("");
+    setInvNo("");
+    setInvDate("2025-08-02");
+    setDueDate("2025-08-02");
+    setDueDays("0.00");
+    setDcExists(false);
+    setDcNo("");
+    setDcDate("2025-08-02");
+    setAgentCode("");
+    setAgentAddress("");
+    setAgentCommPer("0.00");
+    setBillDefaultMargin("0.00");
+    setAdditionalPer("0.00");
+    setRowDiscount(false);
+    setGroupBill(false);
+    setOldRate(false);
+    setRemarks("");
+    setEntryDate(targetMode === "add" ? "2025-08-02" : "");
+    setLrDetails([createEmptyLrRow("2025-08-02")]);
+    setMarginDetails([createEmptyMarginRow()]);
+    setDiscountDetails([createEmptyDiscountRow()]);
+    setItemDetailsRows([createEmptyItemDetailRow()]);
+    setActiveItemIdx(0);
+    setActiveSizeIdx(0);
+    setCashPaidAmt(0);
+    setPartialFlag(false);
+    setSubTabEntryNos({ "Purchase Return": "", "Credit Note": "", "Debit Note": "", "Rate Diff": "" });
+    setEntryPopup({ open: false, top: 0, left: 0 });
+    setStatusMsg("");
+    if (targetMode === "add") {
+      fetchNextEntryNo(selectedLocation);
+    }
+  };
+
+  const requestModeChange = (targetMode) => {
+    if (targetMode === entryMode) return;
+    setModeWarning({ open: true, targetMode });
+  };
+
+  const confirmModeChange = () => {
+    const nextMode = modeWarning.targetMode;
+    setModeWarning({ open: false, targetMode: null });
+    if (!nextMode) return;
+    setEntryMode(nextMode);
+    resetFormForMode(nextMode);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "F2") {
+        e.preventDefault();
+        if (entryMode !== "add") requestModeChange("add");
+      } else if (e.key === "F3") {
+        e.preventDefault();
+        if (entryMode !== "edit") requestModeChange("edit");
+      } else if (e.key === "F6") {
+        e.preventDefault();
+        if (entryMode !== "cancel") requestModeChange("cancel");
+      } else if (e.key === "F7") {
+        e.preventDefault();
+        if (entryMode !== "view") requestModeChange("view");
+      } else if (e.ctrlKey && e.key === "F4") {
+        e.preventDefault();
+        handleClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [entryMode]);
+
+  useEffect(() => {
+    if (!entryPopup.open) return;
+    const handleOutsideEntry = (e) => {
+      if (entryPopupRef.current && !entryPopupRef.current.contains(e.target)) {
+        setEntryPopup({ open: false, top: 0, left: 0 });
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideEntry);
+    return () => document.removeEventListener("mousedown", handleOutsideEntry);
+  }, [entryPopup.open]);
 
   const loadLookups = (locCode = "") => {
     const params = locCode ? { location_code: locCode } : {};
@@ -461,18 +558,25 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
     );
   };
 
-  const handleRecall = (entryNoToLoad) => {
+  const handleRecall = (entryNoToLoad, entryIdToLoad = "") => {
     const targetNo = (entryNoToLoad ?? recallEntryNo).trim();
-    if (!targetNo) return;
+    const targetId = (entryIdToLoad || "").trim();
+    if (!targetNo && !targetId) return;
     setRecallEntryNo(targetNo);
+    const params = { location_code: selectedLocation || 4 };
+    if (targetId) params.entry_id = targetId;
+    if (targetNo) params.entry_no = targetNo;
     axios
-      .get(`${API_BASE}/api/purchase-entry/lookup-purchase/`, {
-        params: { entry_no: targetNo, location_code: selectedLocation },
-      })
+      .get(`${API_BASE}/api/purchase-entry/lookup-purchase/`, { params })
       .then((res) => {
         if (res.data?.success && res.data?.purchase) {
           const p = res.data.purchase;
-          setEntryNo(p.entry_no);
+          setEntryId(p.entry_id || targetId);
+          setEntryNo(p.entry_no || targetNo);
+          setRecallEntryNo(p.entry_no || targetNo);
+          if (res.data.ref_entry_nos) {
+            setSubTabEntryNos((prev) => ({ ...prev, ...res.data.ref_entry_nos }));
+          }
           setEntryDate(p.entry_date || "2025-08-02");
           if (p.location_code) setSelectedLocation(p.location_code);
           if (p.company_code) setSelectedCompany(p.company_code);
@@ -878,6 +982,46 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
   const invoiceTotal = totalItemValue + marginNetTotal;
 
   const handleSave = () => {
+    if (entryMode === "view") return;
+    if (entryMode === "cancel") {
+      if (!entryId) {
+        setStatusMsg("Please select a Purchase Entry No. to cancel.");
+        setIsSuccess(false);
+        return;
+      }
+      setLoading(true);
+      axios
+        .post(`${API_BASE}/api/purchase-entry/cancel-purchase/`, {
+          entry_id: entryId,
+          entry_no: entryNo || recallEntryNo,
+          location_code: parseInt(selectedLocation) || 4,
+          user_id: adminId || 1,
+        })
+        .then((res) => {
+          if (res.data?.success) {
+            setStatusMsg(res.data.message);
+            setIsSuccess(true);
+            resetFormForMode("cancel");
+            loadLookups(selectedLocation);
+          } else {
+            setStatusMsg(res.data?.message || "Cancel failed.");
+            setIsSuccess(false);
+          }
+        })
+        .catch((err) => {
+          setStatusMsg("Cancel failed: " + (err.response?.data?.message || err.message));
+          setIsSuccess(false);
+        })
+        .finally(() => setLoading(false));
+      return;
+    }
+
+    if (entryMode === "edit" && !entryId) {
+      setStatusMsg("Please select a Purchase Entry No. to edit.");
+      setIsSuccess(false);
+      return;
+    }
+
     if (!selectedSupplier) {
       setStatusMsg("Please select a Supplier Name before saving.");
       setIsSuccess(false);
@@ -886,56 +1030,86 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
     setLoading(true);
     setStatusMsg("");
 
+    const mapSizeMethodCode = (sm) => {
+      const u = String(sm || "CL").trim().toUpperCase();
+      if (u === "CENTER LOWER" || u === "CL") return "CL";
+      if (u === "CENTER UPPER" || u === "CU") return "CU";
+      if (u === "START" || u === "S") return "S";
+      if (u === "END" || u === "E") return "E";
+      return "CL";
+    };
+
     const flatItems = [];
     itemDetailsRows.forEach((row) => {
       if (!row.product_code && !row.particulars && !(parseFloat(row.amount) > 0)) return;
-      if (row.size_rows && row.size_rows.length > 0) {
-        row.size_rows.forEach((sr) => {
-          flatItems.push({
-            barcode: sr.barcode || "",
-            particulars: row.particulars || row.product_name || row.item || "",
-            product_code: parseInt(row.product_code, 10) || 1,
-            item_code: 1,
-            design_no: row.category_details?.design_no || "",
-            qty: parseFloat(sr.qty) || 0,
-            mtrs: 0,
-            rate: parseFloat(row.rate) || 0,
-            discount_per: parseFloat(sr.discount_per) || 0,
-            discount: parseFloat(sr.discount_amount) || 0,
-            landed_cost: parseFloat(sr.net_rate) || parseFloat(row.rate) || 0,
-            amount: Number(((parseFloat(sr.qty) || 0) * (parseFloat(row.rate) || 0)).toFixed(2)),
-            sales_rate: parseFloat(sr.sales_price) || 0,
-            mrp: parseFloat(sr.mrp) || 0,
-          });
-        });
-      } else {
-        flatItems.push({
-          barcode: "",
-          particulars: row.particulars || row.product_name || row.item || "",
-          product_code: parseInt(row.product_code, 10) || 1,
-          item_code: 1,
-          design_no: row.category_details?.design_no || "",
-          qty: parseFloat(row.qty) || 0,
-          mtrs: 0,
-          rate: parseFloat(row.rate) || 0,
-          discount_per: 0,
-          discount: 0,
-          landed_cost: parseFloat(row.price_details?.landed_cost) || parseFloat(row.rate) || 0,
-          amount: parseFloat(row.amount) || 0,
-          sales_rate: parseFloat(row.price_details?.sales_price) || 0,
-          mrp: parseFloat(row.price_details?.mrp) || 0,
-        });
-      }
+      const catVals = row.category_details?.values || {};
+      const pd = row.price_details || {};
+      const pt1 = taxTypes.find((t) => String(t.code) === String(pd.purchase_tax1));
+      const st1 = salesTaxTypes.find((t) => String(t.code) === String(pd.sales_tax1));
+      flatItems.push({
+        barcode: "",
+        particulars: row.particulars || row.product_name || row.item || "",
+        product_code: parseInt(row.product_code, 10) || 1,
+        item_code: 1,
+        design_no: row.category_details?.design_no || "",
+        qty: parseFloat(row.qty) || 0,
+        mtrs: 0,
+        rate: parseFloat(row.rate) || 0,
+        discount_per: parseFloat(pd.sales_discount_per) || 0,
+        discount: 0,
+        landed_cost: parseFloat(pd.landed_cost) || parseFloat(row.rate) || 0,
+        amount: parseFloat(row.amount) || 0,
+        sales_rate: parseFloat(pd.sales_price) || 0,
+        mrp: parseFloat(pd.mrp) || 0,
+        size_type: mapSizeMethodCode(row.category_details?.size_method),
+        from_size_code: parseInt(row.category_details?.from_size, 10) || 1,
+        to_size_code: parseInt(row.category_details?.to_size, 10) || 1,
+        jump_ratio: parseInt(row.category_details?.increment, 10) || 1,
+        matrix_cols: parseInt(row.category_details?.matrix_col, 10) || 0,
+        guarantee: !!row.category_details?.guarantee,
+        dry_wash: !!row.category_details?.dry_wash,
+        image_name: row.category_details?.image_name || "",
+        category_codes: catVals,
+        purchase_tax1_code: parseInt(pd.purchase_tax1, 10) || 0,
+        purchase_tax1_per: pt1 ? Number(pt1.tax_percent || 0) : 0,
+        sales_tax1_code: parseInt(pd.sales_tax1, 10) || 0,
+        sales_tax1_per: st1 ? Number(st1.tax_percent || 0) : 0,
+        profit_per: parseFloat(pd.profit_per) || 0,
+        row_discount_per: parseFloat(pd.row_discount_per) || 0,
+        include_discount: pd.row_discount_inc !== false,
+        accepted_rate: parseFloat(pd.accepted_rate) || parseFloat(row.rate) || 0,
+        actual_received_qty: parseFloat(pd.actual_received_qty) || parseFloat(row.qty) || 0,
+        barcode_type: "Batch",
+        size_rows: (row.size_rows || []).map((sr) => ({
+          barcode: sr.barcode || "",
+          size: sr.size || "",
+          size_code: parseInt(sr.size_code, 10) || 1,
+          qty: parseFloat(sr.qty) || 0,
+          mtrs: 1,
+          net_rate: parseFloat(sr.net_rate) || parseFloat(row.rate) || 0,
+          profit_per: parseFloat(sr.profit_per) || 0,
+          mrp: parseFloat(sr.mrp) || 0,
+          sales_price: parseFloat(sr.sales_price) || 0,
+          accepted_rate: parseFloat(sr.accepted_rate) || parseFloat(row.rate) || 0,
+          actual_received_qty: parseFloat(sr.actual_received_qty) || parseFloat(sr.qty) || 0,
+          star_item: sr.star_item || "",
+          discount_per: parseFloat(sr.discount_per) || 0,
+          discount_amount: parseFloat(sr.discount_amount) || 0,
+        })),
+      });
     });
 
     const payload = {
-      location_code: parseInt(selectedLocation) || 1,
+      mode: entryMode === "edit" ? 1 : 0,
+      entry_id: entryMode === "edit" ? entryId : "",
+      entry_no: entryMode === "edit" ? entryNo || recallEntryNo : "",
+      location_code: parseInt(selectedLocation) || 4,
       company_code: parseInt(selectedCompany) || 1,
       purchase_type: parseInt(purchaseType) || 1,
       entry_type: entryType || "DIRECT",
       supplier_code: parseInt(selectedSupplier) || 1,
       sub_supplier_code: parseInt(selectedSubSupplier) || 0,
-      entry_date: entryDate,
+      entry_date: entryDate || "2025-08-02",
       inv_no: invNo,
       inv_date: invDate,
       due_date: dueDate,
@@ -946,10 +1120,16 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
       agent_comm_per: parseFloat(agentCommPer) || 0,
       allow_row_discount: rowDiscount,
       group_bill_exists: groupBill,
+      allow_partial: partialFlag,
       margin_per: parseFloat(billDefaultMargin) || 0,
       additional_per: rowDiscount ? parseFloat(additionalPer) || 0 : 0,
       item_value: totalItemValue,
       invoice_value: invoiceTotal,
+      cash_inv_amt: parseFloat(cashPaidAmt) || 0,
+      posted_by: parseInt(representativeCode, 10) || 1,
+      acc_location_code: parseInt(accLocation || selectedLocation, 10) || 0,
+      acc_company_code: parseInt(accCompany || selectedCompany, 10) || 0,
+      user_id: adminId || 1,
       remarks: remarks,
       items: flatItems,
       lr_details: lrDetails
@@ -1010,8 +1190,61 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
     t.name.toLowerCase().includes(taxFilter.trim().toLowerCase())
   );
 
+  const filteredEntries = previousEntries.filter((pe) => {
+    const fNo = entryFilters.entry_no.trim().toLowerCase();
+    const fDt = entryFilters.entry_date.trim().toLowerCase();
+    const fNm = entryFilters.supplier_name.trim().toLowerCase();
+    const dtStr = (pe.entry_date || "").toLowerCase();
+    return (
+      (!fNo || (pe.entry_no || "").toLowerCase().includes(fNo)) &&
+      (!fDt || dtStr.includes(fDt)) &&
+      (!fNm || (pe.supplier_name || "").toLowerCase().includes(fNm))
+    );
+  });
+
+  const isEditOrLookupMode = entryMode !== "add";
+
   return (
     <div className="pe-root">
+      {/* Top WinForms Mode Toolbar (Screenshots 1-4) */}
+      <div className="pe-mode-toolbar">
+        <button
+          type="button"
+          className="pe-mode-btn"
+          disabled={entryMode === "add"}
+          onClick={() => requestModeChange("add")}
+        >
+          <span>📄</span> Add {"{F2}"}
+        </button>
+        <button
+          type="button"
+          className="pe-mode-btn"
+          disabled={entryMode === "edit"}
+          onClick={() => requestModeChange("edit")}
+        >
+          <span>💾</span> Edit {"{F3}"}
+        </button>
+        <button
+          type="button"
+          className="pe-mode-btn"
+          disabled={entryMode === "cancel"}
+          onClick={() => requestModeChange("cancel")}
+        >
+          <span style={{ color: "#c5221f" }}>✖</span> Cancel {"{F6}"}
+        </button>
+        <button
+          type="button"
+          className="pe-mode-btn"
+          disabled={entryMode === "view"}
+          onClick={() => requestModeChange("view")}
+        >
+          <span>🔍</span> View {"{F7}"}
+        </button>
+        <button type="button" className="pe-mode-btn" onClick={handleClose}>
+          <span style={{ color: "#c5221f" }}>⊗</span> Exit {"{Ctrl+F4}"}
+        </button>
+      </div>
+
       <fieldset className="pe-fieldset">
         <legend className="pe-legend">
           {isUpdation ? "PURCHASE UPDATION (T/R)" : "PURCHASE (T/R)"}
@@ -1101,10 +1334,13 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                   </div>
 
                   <div className="pe-row-2">
-                    <label className="pe-label pe-label-muted">Entry Date</label>
+                    <label className={`pe-label ${isEditOrLookupMode ? "" : "pe-label-muted"}`}>
+                      Entry Date
+                    </label>
                     <input
                       type="date"
-                      className="pe-control pe-control-soft"
+                      className={`pe-control ${entryMode === "edit" ? "" : "pe-control-soft"}`}
+                      disabled={entryMode === "view"}
                       value={entryDate}
                       onChange={(e) => setEntryDate(e.target.value)}
                     />
@@ -1140,9 +1376,12 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                   </div>
 
                   <div className="pe-row-2">
-                    <label className="pe-label">Entry Type</label>
+                    <label className={`pe-label ${entryMode === "edit" ? "pe-label-muted" : ""}`}>
+                      Entry Type
+                    </label>
                     <select
-                      className="pe-control"
+                      className={`pe-control ${entryMode === "edit" ? "pe-shaded" : ""}`}
+                      disabled={entryMode !== "add"}
                       value={entryType}
                       onChange={(e) => setEntryType(e.target.value)}
                     >
@@ -1184,13 +1423,35 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                   </div>
 
                   <div className="pe-row-2">
-                    <label className="pe-label pe-label-muted">Purchase Last Entry No.</label>
-                    <input
-                      type="text"
-                      className="pe-control pe-shaded"
-                      value={lastEntryNo}
-                      readOnly
-                    />
+                    <label className={`pe-label ${isEditOrLookupMode ? "" : "pe-label-muted"}`}>
+                      {isEditOrLookupMode ? "Purchase Entry No." : "Purchase Last Entry No."}
+                    </label>
+                    {isEditOrLookupMode ? (
+                      <button
+                        type="button"
+                        className="pe-tax-combo-trigger"
+                        style={{ border: "1px solid #b8b2a2", height: "22px" }}
+                        onClick={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          setEntryFilters({ entry_no: "", entry_date: "", supplier_name: "" });
+                          setEntryPopup({
+                            open: !entryPopup.open,
+                            top: Math.min(rect.bottom + 1, window.innerHeight - 280),
+                            left: Math.min(rect.left, window.innerWidth - 405),
+                          });
+                        }}
+                      >
+                        <span>{entryNo || recallEntryNo || ""}</span>
+                        <span className="pe-tax-combo-arrow">▼</span>
+                      </button>
+                    ) : (
+                      <input
+                        type="text"
+                        className="pe-control pe-shaded"
+                        value={lastEntryNo}
+                        readOnly
+                      />
+                    )}
                   </div>
 
                   <div className="pe-row-2">
@@ -2544,15 +2805,116 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
             type="button"
             className="pe-btn pe-btn-primary"
             onClick={handleSave}
-            disabled={loading}
+            disabled={loading || entryMode === "view"}
           >
-            💾 {loading ? "Saving..." : "OK"}
+            💾 {loading ? "Working..." : entryMode === "cancel" ? "Cancel Entry" : "OK"}
           </button>
           <button type="button" className="pe-btn pe-btn-close" onClick={handleClose}>
             <span style={{ color: "#c5221f", fontWeight: 700 }}>✖</span> Close
           </button>
         </div>
       </div>
+
+      {/* Mode Switch Warning Confirmation Popup (Screenshot 2) */}
+      {modeWarning.open && (
+        <div className="pe-modal-backdrop">
+          <div className="pe-warn-dialog">
+            <div className="pe-win-titlebar">
+              <span>Warning</span>
+              <button
+                type="button"
+                className="pe-win-close-x"
+                onClick={() => setModeWarning({ open: false, targetMode: null })}
+              >
+                ×
+              </button>
+            </div>
+            <div className="pe-warn-body">
+              <div className="pe-warn-row">
+                <span className="pe-question-badge">?</span>
+                <div>
+                  <div>Are you sure to change the mode to '{MODE_LABELS[modeWarning.targetMode] || modeWarning.targetMode}'?</div>
+                  <div>If you are in middle of the data entry, your data will be lose if you press YES!</div>
+                </div>
+              </div>
+              <div className="pe-warn-btns">
+                <button type="button" className="pe-btn" onClick={confirmModeChange}>
+                  Yes
+                </button>
+                <button
+                  type="button"
+                  className="pe-btn"
+                  autoFocus
+                  onClick={() => setModeWarning({ open: false, targetMode: null })}
+                >
+                  No
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Floating 3-Column Purchase Entry No. Popup (Screenshot 4: ENTRYNO | ENTRYDATE | NAME) */}
+      {entryPopup.open && (
+        <div
+          ref={entryPopupRef}
+          className="pe-entry-popup"
+          style={{ top: `${entryPopup.top}px`, left: `${entryPopup.left}px` }}
+        >
+          <div className="pe-entry-head">
+            <span>ENTRYNO</span>
+            <span>ENTRYDATE</span>
+            <span>NAME</span>
+          </div>
+          <div className="pe-entry-filter-row">
+            <input
+              type="text"
+              placeholder="Filter..."
+              value={entryFilters.entry_no}
+              onChange={(e) => setEntryFilters((f) => ({ ...f, entry_no: e.target.value }))}
+              autoFocus
+            />
+            <input
+              type="text"
+              placeholder="YYYY-MM-DD"
+              value={entryFilters.entry_date}
+              onChange={(e) => setEntryFilters((f) => ({ ...f, entry_date: e.target.value }))}
+            />
+            <input
+              type="text"
+              placeholder="Supplier..."
+              value={entryFilters.supplier_name}
+              onChange={(e) => setEntryFilters((f) => ({ ...f, supplier_name: e.target.value }))}
+            />
+          </div>
+          <div className="pe-entry-list">
+            {filteredEntries.map((pe) => (
+              <div
+                key={pe.entry_id || pe.entry_no}
+                className={`pe-entry-row ${(entryId && pe.entry_id === entryId) || pe.entry_no === recallEntryNo ? "selected" : ""}`}
+                onClick={() => {
+                  setEntryPopup({ open: false, top: 0, left: 0 });
+                  handleRecall(pe.entry_no, pe.entry_id);
+                }}
+              >
+                <span>{pe.entry_no}</span>
+                <span>{pe.entry_date}</span>
+                <span>{pe.supplier_name}</span>
+              </div>
+            ))}
+          </div>
+          <div className="pe-tax-popup-foot">
+            <button
+              type="button"
+              className="pe-tax-popup-close"
+              onClick={() => setEntryPopup({ open: false, top: 0, left: 0 })}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* WinForms Floating Multi-Column TaxTypeMas Particulars Dropdown */}
       {taxDropdown.open && (

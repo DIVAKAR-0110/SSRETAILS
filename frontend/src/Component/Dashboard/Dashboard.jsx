@@ -132,6 +132,7 @@ import SalesCancel from "../Transaction/Sales/SalesCancel.jsx";
 import SalesReturnCancel from "../Transaction/Sales/SalesReturnCancel.jsx";
 import SalesDiscountLess from "../Transaction/Sales/SalesDiscountLess.jsx";
 import SalesCheck from "../Transaction/Sales/SalesCheck.jsx";
+import SalesEntry from "../Transaction/Sales/SalesEntry.jsx";
 import SalesApprovalCancel from "../Transaction/Sales/SalesApprovalCancel.jsx";
 import SalesApprovalReturnCancel from "../Transaction/Sales/SalesApprovalReturnCancel.jsx";
 import SalesInvoice from "../Transaction/Sales/SalesInvoice.jsx";
@@ -1155,9 +1156,12 @@ export default function Dashboard() {
 
       case "Sales Check":
       case "SalesCheck":
+        return <SalesCheck adminId={adminId} onClose={onExit} onExit={onExit} />;
+
+      case "Sales":
       case "Sales Entry":
       case "SalesEntry":
-        return <SalesCheck adminId={adminId} onClose={onExit} onExit={onExit} />;
+        return <SalesEntry adminId={adminId} onClose={onExit} onExit={onExit} />;
 
       // Transaction -> Sales -> Approval
       case "Sales Approval Cancel":
