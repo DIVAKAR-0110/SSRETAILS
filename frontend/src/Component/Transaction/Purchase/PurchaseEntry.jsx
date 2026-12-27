@@ -85,17 +85,19 @@ const createDefaultPriceDetails = () => ({
   season_discount_amt: 0,
 });
 
-const createEmptySizeRow = (defaultRate = 0) => ({
+const createEmptySizeRow = (defaultRate = 0, isFabric = false) => ({
   barcode: "",
   size: "",
-  qty: 0,
+  qty: isFabric ? 1 : 0,
+  mtrs: isFabric ? 0 : 1,
   net_rate: Number(defaultRate || 0),
   profit_per: 0,
   mrp: 0,
   sales_price: 0,
   accepted_rate: Number(defaultRate || 0),
-  actual_received_qty: 0,
-  star_item: "",
+  actual_received_qty: isFabric ? 1 : 0,
+  actual_received_mtrs: isFabric ? 0 : 1,
+  star_item: isFabric ? "0" : "",
   discount_per: 0,
   discount_amount: 0,
 });
@@ -104,6 +106,9 @@ const createEmptyItemDetailRow = () => ({
   product_code: "",
   product_name: "",
   item: "",
+  item_type_name: "",
+  barcode_type: "Batch",
+  is_fabric: false,
   qty: 0,
   rate: 0,
   amount: 0,
@@ -247,6 +252,7 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
   const [statusMsg, setStatusMsg] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [itemValueOverride, setItemValueOverride] = useState(null);
 
   const handleClose = onClose || onExit || (() => { });
 
@@ -277,6 +283,7 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
     setGroupBill(false);
     setOldRate(false);
     setRemarks("");
+    setItemValueOverride(null);
     setEntryDate(targetMode === "add" ? "2025-08-02" : "");
     setLrDetails([createEmptyLrRow("2025-08-02")]);
     setMarginDetails([createEmptyMarginRow()]);
@@ -524,7 +531,7 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
     setMarginDetails((prev) =>
       prev.map((row, i) => {
         if (i !== rowIdx) return row;
-        const baseAmtOn = parseFloat(row.amount_on) || totalItemValue || 0;
+        const baseAmtOn = parseFloat(row.amount_on) || effectiveItemValue || 0;
         return recalcMarginRow({
           ...row,
           tax_code: tax.code,
@@ -603,34 +610,121 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
           setAdditionalPer(Number(p.additional_per || 0).toFixed(2));
           setRemarks(p.remarks || "");
           const loadedItems = res.data.items || [];
-          setItemDetailsRows(
+          const sizeMethodRevMap = { CL: "CENTER LOWER", CU: "CENTER UPPER", S: "START", E: "END" };
+          const mappedItems =
             loadedItems.length > 0
-              ? loadedItems.map((it) => ({
-                ...createEmptyItemDetailRow(),
-                product_code: it.product_code ? String(it.product_code) : "",
-                product_name: it.particulars || "",
-                item: it.particulars || "",
-                qty: Number(it.qty || 0),
-                rate: Number(it.rate || 0),
-                amount: Number(it.amount || 0),
-                particulars: it.particulars || "",
-                size_rows: [
-                  {
-                    ...createEmptySizeRow(it.rate),
-                    barcode: it.barcode || "",
+              ? loadedItems.map((it) => {
+                const baseEmpty = createEmptyItemDetailRow();
+                const safeFixedBc = it.barcode && String(it.barcode).trim() !== "0" ? String(it.barcode).trim() : "";
+                const resolvedSizes =
+                  Array.isArray(it.size_rows) && it.size_rows.length > 0
+                    ? it.size_rows.map((sr) => ({
+                      ...createEmptySizeRow(it.rate),
+                      barcode: sr.barcode || safeFixedBc || "",
+                      size: sr.size || "",
+                      size_code: Number(sr.size_code || 1),
+                      qty: Number(sr.qty || 0),
+                      mtrs: Number(sr.mtrs || 1),
+                      net_rate: Number(sr.net_rate || it.landed_cost || it.rate || 0),
+                      profit_per: Number(sr.profit_per ?? it.profit_per ?? 0),
+                      mrp: Number(sr.mrp ?? it.mrp ?? 0),
+                      sales_price: Number(sr.sales_price ?? it.sales_rate ?? 0),
+                      accepted_rate: Number(sr.accepted_rate ?? it.accepted_rate ?? it.rate ?? 0),
+                      actual_received_qty: Number(sr.actual_received_qty ?? it.actual_received_qty ?? sr.qty ?? 0),
+                      actual_received_mtrs: Number(sr.actual_received_mtrs ?? sr.mtrs ?? 1),
+                      star_item: sr.star_item || "",
+                      discount_per: Number(sr.discount_per ?? it.discount_per ?? 0),
+                      discount_amount: Number(sr.sd_rate ?? sr.discount_amount ?? it.discount ?? 0),
+                    }))
+                    : [
+                      {
+                        ...createEmptySizeRow(it.rate),
+                        barcode: safeFixedBc,
+                        qty: Number(it.qty || 0),
+                        net_rate: Number(it.landed_cost || it.rate || 0),
+                        profit_per: Number(it.profit_per || 0),
+                        mrp: Number(it.mrp || 0),
+                        sales_price: Number(it.sales_rate || 0),
+                        accepted_rate: Number(it.accepted_rate || it.rate || 0),
+                        actual_received_qty: Number(it.actual_received_qty || it.qty || 0),
+                        discount_per: Number(it.discount_per || 0),
+                        discount_amount: Number(it.discount || 0),
+                      },
+                    ];
+                const firstSr = resolvedSizes[0] || {};
+                const loadedCatCodes = {};
+                if (it.category_codes && typeof it.category_codes === "object") {
+                  Object.entries(it.category_codes).forEach(([k, v]) => {
+                    if (v && String(v) !== "0") loadedCatCodes[k] = String(v);
+                  });
+                }
+                const spVal = Number(it.sales_rate || firstSr.sales_price || 0);
+                const sdPerVal = Number(firstSr.discount_per ?? it.discount_per ?? 0);
+                const sdRateVal = Number(firstSr.discount_amount ?? (spVal - (spVal * sdPerVal) / 100));
+                const matchedProd = products.find((pr) => String(pr.code) === String(it.product_code));
+                const isFab = !!matchedProd?.is_fabric || String(it.barcode_type || "").toUpperCase() === "UNIQUE";
+                return {
+                  ...baseEmpty,
+                  product_code: it.product_code ? String(it.product_code) : "",
+                  product_name: it.particulars || "",
+                  item: it.particulars || "",
+                  item_type_name: matchedProd?.item_type_name || "",
+                  barcode_type: isFab ? "Unique" : (it.barcode_type || matchedProd?.barcode_type || "Batch"),
+                  is_fabric: isFab,
+                  qty: Number(it.qty || 0),
+                  rate: Number(it.rate || 0),
+                  amount: Number(it.amount || 0),
+                  particulars: it.particulars || "",
+                  categories_summary: it.categories_summary || "",
+                  category_details: {
+                    ...baseEmpty.category_details,
+                    values: loadedCatCodes,
+                    design_no: it.design_no || "",
+                    from_size: it.from_size_code ? String(it.from_size_code) : "",
+                    to_size: it.to_size_code ? String(it.to_size_code) : "",
+                    increment: Number(it.jump_ratio || 0),
+                    size_method: sizeMethodRevMap[String(it.size_type || "CL").toUpperCase()] || "CENTER LOWER",
+                    guarantee: !!it.guarantee,
+                    dry_wash: !!it.dry_wash,
                     qty: Number(it.qty || 0),
-                    net_rate: Number(it.landed_cost || it.rate || 0),
-                    mrp: Number(it.mrp || 0),
-                    sales_price: Number(it.sales_rate || 0),
-                    accepted_rate: Number(it.rate || 0),
-                    actual_received_qty: Number(it.qty || 0),
-                    discount_per: Number(it.discount_per || 0),
-                    discount_amount: Number(it.discount || 0),
+                    rate: Number(it.rate || 0),
+                    matrix_col: resolvedSizes.length,
+                    matrix_rows: resolvedSizes.map((sr, k) => ({
+                      sl: k + 1,
+                      size: sr.size || "",
+                      size_code: sr.size_code || 1,
+                      barcode: sr.barcode || "",
+                      design_no: it.design_no || "",
+                      qty: Number(sr.qty || 0),
+                      rate: Number(sr.accepted_rate || it.rate || 0),
+                    })),
                   },
-                ],
-              }))
-              : [createEmptyItemDetailRow()]
-          );
+                  price_details: {
+                    ...baseEmpty.price_details,
+                    purchase_tax1: it.purchase_tax1_code ? String(it.purchase_tax1_code) : "",
+                    sales_tax1: it.sales_tax1_code ? String(it.sales_tax1_code) : "",
+                    row_discount_per: Number(it.row_discount_per || 0),
+                    row_discount_inc: it.include_discount !== false,
+                    landed_cost: Number(it.landed_cost || it.rate || 0),
+                    profit_per: Number(it.profit_per || 0),
+                    sales_price: spVal,
+                    sales_discount_per: sdPerVal,
+                    sd_rate: Number(sdRateVal.toFixed(2)),
+                    mrp: Number(it.mrp || spVal || 0),
+                    accepted_rate: Number(it.accepted_rate || it.rate || 0),
+                    actual_received_qty: Number(it.actual_received_qty || it.qty || 0),
+                  },
+                  size_rows: resolvedSizes,
+                };
+              })
+              : [createEmptyItemDetailRow()];
+          setItemDetailsRows(mappedItems);
+          const sumAmt = mappedItems.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
+          if (p.item_value != null && Number(p.item_value) > 0 && Math.abs(Number(p.item_value) - sumAmt) > 0.01) {
+            setItemValueOverride(Number(p.item_value).toFixed(2));
+          } else {
+            setItemValueOverride(null);
+          }
           setLrDetails(
             res.data.lr_details && res.data.lr_details.length > 0
               ? res.data.lr_details.map((l) => ({
@@ -677,54 +771,27 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
   };
 
   const handleItemDetailChange = (idx, field, val) => {
+    if (field === "qty" || field === "rate" || field === "amount") {
+      setItemValueOverride(null);
+    }
     setItemDetailsRows((prev) =>
       prev.map((row, i) => {
         if (i !== idx) return row;
         if (field === "product_code") {
           const prod = products.find((p) => String(p.code) === String(val));
           const pName = prod ? prod.name : "";
-          const next = {
+          const isFab = !!prod?.is_fabric;
+          const bType = isFab ? "Unique" : (prod?.barcode_type || "Batch");
+          return {
             ...row,
             product_code: val,
             product_name: pName,
+            item_type_name: prod?.item_type_name || "",
+            barcode_type: bType,
+            is_fabric: isFab,
             item: row.item || pName.replace(/\s+/g, ""),
             particulars: row.particulars || pName,
           };
-          if (val) {
-            axios
-              .get(`${API_BASE}/api/purchase-entry/product-category-config/`, {
-                params: { product_code: val },
-              })
-              .then((res) => {
-                const cfg = res.data;
-                if (!cfg) return;
-                const defaultMap = {};
-                const summaryParts = [];
-                (cfg.categories || []).forEach((c) => {
-                  if (c.default_value_code > 0) {
-                    defaultMap[c.index] = String(c.default_value_code);
-                    const opt = (c.options || []).find((o) => o.code === c.default_value_code);
-                    if (opt) summaryParts.push(`${c.label}: ${opt.name}`);
-                  }
-                });
-                setItemDetailsRows((curr) =>
-                  curr.map((r, ri) =>
-                    ri === idx
-                      ? {
-                        ...r,
-                        categories_summary: summaryParts.join(" | "),
-                        category_details: {
-                          ...r.category_details,
-                          values: { ...r.category_details.values, ...defaultMap },
-                        },
-                      }
-                      : r
-                  )
-                );
-              })
-              .catch(() => { });
-          }
-          return next;
         }
         const next = { ...row, [field]: val };
         if (field === "qty" || field === "rate") {
@@ -735,11 +802,14 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
         return next;
       })
     );
+    if (field === "product_code" && val) {
+      handleOpenCategoryModal(idx, val);
+    }
   };
 
-  const handleOpenDiffModal = (idx) => {
+  const handleOpenDiffModal = (idx, overrideRow = null) => {
     setActiveItemIdx(idx);
-    const row = itemDetailsRows[idx];
+    const row = overrideRow || itemDetailsRows[idx];
     if (!row || !row.product_code) {
       setEmptyProductAlert(true);
       return;
@@ -776,6 +846,7 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
       const taxPct = pt1 ? Number(pt1.tax_percent || 0) : 0;
       const landed = netPur * (1 + taxPct / 100);
       nextData.landed_cost = Number(landed.toFixed(2));
+
       if (field === "profit_per") {
         const prof = parseFloat(val) || 0;
         const sp = landed * (1 + prof / 100);
@@ -784,12 +855,41 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
       } else if (field === "sales_price") {
         const sp = parseFloat(val) || 0;
         nextData.profit_per = landed > 0 ? Number((((sp - landed) / landed) * 100).toFixed(2)) : 0;
+      } else if (field === "row_discount_per" || field === "purchase_tax1") {
+        const prof = parseFloat(nextData.profit_per) || 0;
+        const sp = landed * (1 + prof / 100);
+        if (sp > 0) {
+          nextData.sales_price = Number(sp.toFixed(2));
+          nextData.mrp = Number(sp.toFixed(2));
+        }
       }
+
       const spVal = parseFloat(nextData.sales_price) || 0;
-      const sdPer = parseFloat(nextData.sales_discount_per) || 0;
-      nextData.sd_rate = Number((spVal - (spVal * sdPer) / 100).toFixed(2));
-      const fdPer = parseFloat(nextData.fixed_discount_per) || 0;
+      if (field === "sd_rate") {
+        // Preserve user's edited SD Rate and back-calculate Sales Discount (%)
+        const typedSd = parseFloat(val);
+        if (!Number.isNaN(typedSd) && spVal > 0) {
+          const calcDiscPer = ((spVal - typedSd) / spVal) * 100;
+          nextData.sales_discount_per = Number(Math.max(0, calcDiscPer).toFixed(2));
+        } else if (val === "" || val === null) {
+          nextData.sales_discount_per = 0;
+        }
+      } else {
+        const sdPer = parseFloat(nextData.sales_discount_per) || 0;
+        nextData.sd_rate = Number((spVal - (spVal * sdPer) / 100).toFixed(2));
+      }
+
+      const fdPer = nextData.fixed_discount_inherit
+        ? parseFloat(nextData.sales_discount_per) || 0
+        : parseFloat(nextData.fixed_discount_per) || 0;
+      if (nextData.fixed_discount_inherit) {
+        nextData.fixed_discount_per = fdPer;
+      }
       nextData.fd_rate = Number((spVal - (spVal * fdPer) / 100).toFixed(2));
+
+      const sizeDiffPer = parseFloat(nextData.size_diff_per) || 0;
+      nextData.size_diff_amt = Number(((spVal * sizeDiffPer) / 100).toFixed(2));
+
       return { ...prev, data: nextData };
     });
   };
@@ -808,6 +908,7 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
           sales_price: Number(data.sales_price || sr.sales_price || 0),
           accepted_rate: Number(data.accepted_rate || sr.accepted_rate || row.rate || 0),
           discount_per: Number(data.sales_discount_per || 0),
+          discount_amount: Number(data.sd_rate || 0),
         }));
         return { ...row, price_details: data, size_rows: nextSizeRows };
       })
@@ -815,10 +916,12 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
     setPriceModal({ open: false, rowIdx: -1, data: null });
   };
 
-  const handleOpenCategoryModal = (idx) => {
+  const handleOpenCategoryModal = (idx, overrideProductCode = null) => {
     setActiveItemIdx(idx);
     const row = itemDetailsRows[idx];
-    const prodCode = row?.product_code ? parseInt(row.product_code, 10) : 0;
+    const prodCode = overrideProductCode !== null
+      ? parseInt(overrideProductCode, 10) || 0
+      : (row?.product_code ? parseInt(row.product_code, 10) : 0);
     axios
       .get(`${API_BASE}/api/purchase-entry/product-category-config/`, {
         params: { product_code: prodCode },
@@ -853,34 +956,85 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
       });
   };
 
+  const expandSizeRange = (availSizes, fromCode, toCode, incrementVal) => {
+    const list = availSizes || [];
+    const fc = String(fromCode || "").trim();
+    const tc = String(toCode || "").trim();
+    const step = Math.max(1, parseInt(incrementVal, 10) || 1);
+
+    if (fc && tc) {
+      const fromObj = list.find((s) => String(s.code) === fc);
+      const toObj = list.find((s) => String(s.code) === tc);
+      if (fromObj && toObj) {
+        const fName = String(fromObj.name || "").trim();
+        const tName = String(toObj.name || "").trim();
+        if (/^\d+$/.test(fName) && /^\d+$/.test(tName)) {
+          const n1 = parseInt(fName, 10);
+          const n2 = parseInt(tName, 10);
+          const [lo, hi] = n1 <= n2 ? [n1, n2] : [n2, n1];
+          const picked = [];
+          for (let n = lo; n <= hi; n += step) {
+            const match = list.find((s) => String(s.name || "").trim() === String(n));
+            if (match) picked.push(match);
+          }
+          if (picked.length > 0) return picked;
+        }
+        const i1 = list.findIndex((s) => String(s.code) === fc);
+        const i2 = list.findIndex((s) => String(s.code) === tc);
+        if (i1 >= 0 && i2 >= 0) {
+          const [lo, hi] = i1 <= i2 ? [i1, i2] : [i2, i1];
+          return list.slice(lo, hi + 1).filter((_, k) => k % step === 0);
+        }
+      }
+    }
+    if (fc) {
+      const single = list.filter((s) => String(s.code) === fc);
+      if (single.length > 0) return single;
+    }
+    if (tc) {
+      const single = list.filter((s) => String(s.code) === tc);
+      if (single.length > 0) return single;
+    }
+    return list.slice(0, 1);
+  };
+
+  const distributeQtyAcrossRows = (totalQty, rowCount) => {
+    const count = Math.max(1, rowCount);
+    const total = parseFloat(totalQty) || 0;
+    if (total <= 0) return Array(count).fill(0);
+    if (Number.isInteger(total)) {
+      const base = Math.floor(total / count);
+      const rem = total - base * count;
+      return Array.from({ length: count }, (_, idx) => base + (idx < rem ? 1 : 0));
+    }
+    const base = Number((total / count).toFixed(2));
+    const result = Array(count).fill(base);
+    const diff = Number((total - base * count).toFixed(2));
+    if (result.length > 0 && Math.abs(diff) > 0) {
+      result[0] = Number((result[0] + diff).toFixed(2));
+    }
+    return result;
+  };
+
   const handleCatLoadMatrix = () => {
     setCategoryModal((prev) => {
       if (!prev.data || !prev.config) return prev;
       const availSizes = prev.config.sizes || sizes || [];
-      const fromCode = String(prev.data.from_size || "");
-      const toCode = String(prev.data.to_size || "");
-      let picked = availSizes;
-      if (fromCode && toCode) {
-        const i1 = availSizes.findIndex((s) => String(s.code) === fromCode);
-        const i2 = availSizes.findIndex((s) => String(s.code) === toCode);
-        if (i1 >= 0 && i2 >= 0) {
-          const [lo, hi] = i1 <= i2 ? [i1, i2] : [i2, i1];
-          const step = Math.max(1, parseInt(prev.data.increment, 10) || 1);
-          picked = availSizes.slice(lo, hi + 1).filter((_, k) => k % step === 0);
-        }
-      } else if (fromCode) {
-        picked = availSizes.filter((s) => String(s.code) === fromCode);
-      } else {
-        picked = availSizes.slice(0, 1);
-      }
+      const picked = expandSizeRange(
+        availSizes,
+        prev.data.from_size,
+        prev.data.to_size,
+        prev.data.increment
+      );
       const q = parseFloat(prev.data.qty) || 0;
       const r = parseFloat(prev.data.rate) || 0;
+      const qtys = distributeQtyAcrossRows(q, picked.length);
       const matrix = picked.map((s, k) => ({
         sl: k + 1,
         size: s.name,
         size_code: s.code,
         design_no: prev.data.design_no || "",
-        qty: q,
+        qty: qtys[k],
         rate: r,
       }));
       return {
@@ -903,46 +1057,148 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
     });
     if (data.design_no) summaryParts.push(`Design: ${data.design_no}`);
 
-    setItemDetailsRows((prev) =>
-      prev.map((row, i) => {
-        if (i !== rowIdx) return row;
-        const mRows = data.matrix_rows || [];
-        let nextSizeRows = row.size_rows || [];
-        if (mRows.length > 0) {
-          nextSizeRows = mRows.map((mr) => ({
-            ...createEmptySizeRow(mr.rate || row.rate),
-            size: mr.size,
-            qty: Number(mr.qty || 0),
-            net_rate: Number(mr.rate || row.rate || 0),
-            accepted_rate: Number(mr.rate || row.rate || 0),
-            actual_received_qty: Number(mr.qty || 0),
-            star_item: row.particulars || "",
-          }));
-        } else if (nextSizeRows.length === 0 && (Number(data.qty) > 0 || Number(data.rate) > 0)) {
-          nextSizeRows = [
-            {
-              ...createEmptySizeRow(data.rate || row.rate),
-              qty: Number(data.qty || row.qty || 0),
-              net_rate: Number(data.rate || row.rate || 0),
-              accepted_rate: Number(data.rate || row.rate || 0),
-              actual_received_qty: Number(data.qty || row.qty || 0),
-            },
-          ];
-        }
-        const totalRowQty = nextSizeRows.reduce((s, r2) => s + (parseFloat(r2.qty) || 0), 0) || Number(data.qty || row.qty || 0);
-        const effRate = Number(data.rate || row.rate || 0);
+    const existingRow = itemDetailsRows[rowIdx] || createEmptyItemDetailRow();
+    const isFab = !!config?.is_fabric || !!existingRow.is_fabric;
+    const bType = isFab ? "Unique" : (config?.barcode_type || existingRow.barcode_type || "Batch");
+    const availSizes = config?.sizes || sizes || [];
+    const mRows = data.matrix_rows || [];
+    const effRate = Number(data.rate || existingRow.rate || 0);
+    const effTotalQty = Number(data.qty || existingRow.qty || 0);
+    const pd = existingRow.price_details || {};
+    let nextSizeRows = existingRow.size_rows || [];
+
+    if (isFab) {
+      if (nextSizeRows.length === 0) {
+        nextSizeRows = [
+          {
+            ...createEmptySizeRow(effRate, true),
+            qty: 1,
+            mtrs: effTotalQty,
+            net_rate: effRate,
+            profit_per: Number(pd.profit_per || 0),
+            mrp: Number(pd.mrp || effRate),
+            sales_price: Number(pd.sales_price || effRate),
+            accepted_rate: effRate,
+            actual_received_qty: 1,
+            actual_received_mtrs: effTotalQty,
+            star_item: "0",
+            discount_per: Number(pd.sales_discount_per || 0),
+            discount_amount: Number(pd.sd_rate || 0),
+          },
+        ];
+      } else {
+        nextSizeRows = nextSizeRows.map((sr) => ({
+          ...sr,
+          qty: Number(sr.qty || 1),
+          actual_received_qty: Number(sr.actual_received_qty || sr.qty || 1),
+          mtrs: Number(sr.mtrs || 0),
+          actual_received_mtrs: Number(sr.actual_received_mtrs || sr.mtrs || 0),
+          net_rate: Number(sr.net_rate || effRate),
+          accepted_rate: Number(sr.accepted_rate || effRate),
+          mrp: Number(sr.mrp || pd.mrp || effRate),
+          sales_price: Number(sr.sales_price || pd.sales_price || effRate),
+          star_item: sr.star_item || "0",
+        }));
+      }
+    } else if (mRows.length > 0) {
+      nextSizeRows = mRows.map((mr, k) => {
+        const prevSr = nextSizeRows[k] || {};
+        const rowRate = Number(mr.rate || effRate || 0);
         return {
-          ...row,
-          qty: totalRowQty,
-          rate: effRate,
-          amount: Number((totalRowQty * effRate).toFixed(2)),
-          categories_summary: summaryParts.join(" | "),
-          category_details: data,
-          size_rows: nextSizeRows,
+          ...createEmptySizeRow(rowRate),
+          barcode: mr.barcode || prevSr.barcode || "",
+          size: mr.size,
+          size_code: Number(mr.size_code || prevSr.size_code || 1),
+          qty: Number(mr.qty || 0),
+          net_rate: Number(prevSr.net_rate || rowRate),
+          profit_per: Number(prevSr.profit_per ?? pd.profit_per ?? 0),
+          mrp: Number(prevSr.mrp || pd.mrp || rowRate),
+          sales_price: Number(prevSr.sales_price || pd.sales_price || rowRate),
+          accepted_rate: Number(mr.rate || prevSr.accepted_rate || rowRate),
+          actual_received_qty: Number(mr.qty || 0),
+          star_item: prevSr.star_item || "0",
+          discount_per: Number(prevSr.discount_per ?? pd.sales_discount_per ?? 0),
+          discount_amount: Number(prevSr.discount_amount ?? pd.sd_rate ?? 0),
         };
-      })
+      });
+    } else if (data.from_size || data.to_size) {
+      const picked = expandSizeRange(availSizes, data.from_size, data.to_size, data.increment);
+      const qtys = distributeQtyAcrossRows(effTotalQty, picked.length);
+      nextSizeRows = picked.map((s, k) => ({
+        ...createEmptySizeRow(effRate),
+        barcode: "",
+        size: s.name,
+        size_code: Number(s.code || 1),
+        qty: qtys[k],
+        net_rate: effRate,
+        profit_per: Number(pd.profit_per || 0),
+        mrp: Number(pd.mrp || effRate),
+        sales_price: Number(pd.sales_price || effRate),
+        accepted_rate: effRate,
+        actual_received_qty: qtys[k],
+        star_item: "0",
+        discount_per: Number(pd.sales_discount_per || 0),
+        discount_amount: Number(pd.sd_rate || 0),
+      }));
+    } else if (nextSizeRows.length === 0 && (effTotalQty > 0 || effRate > 0)) {
+      nextSizeRows = [
+        {
+          ...createEmptySizeRow(effRate),
+          qty: effTotalQty,
+          net_rate: effRate,
+          mrp: Number(pd.mrp || effRate),
+          sales_price: Number(pd.sales_price || effRate),
+          accepted_rate: effRate,
+          actual_received_qty: effTotalQty,
+          star_item: "0",
+        },
+      ];
+    }
+
+    const totalRowQty = isFab
+      ? (nextSizeRows.reduce((s, r2) => s + (parseFloat(r2.mtrs) || 0), 0) || effTotalQty)
+      : (nextSizeRows.reduce((s, r2) => s + (parseFloat(r2.qty) || 0), 0) || effTotalQty);
+    const totalRowAmt = isFab
+      ? (nextSizeRows.reduce(
+        (s, r2) => s + (parseFloat(r2.mtrs) || 0) * (parseFloat(r2.accepted_rate || effRate) || 0),
+        0
+      ) || totalRowQty * effRate)
+      : (nextSizeRows.reduce(
+        (s, r2) => s + (parseFloat(r2.qty) || 0) * (parseFloat(r2.accepted_rate || effRate) || 0),
+        0
+      ) || totalRowQty * effRate);
+    const updatedRow = {
+      ...existingRow,
+      is_fabric: isFab,
+      barcode_type: bType,
+      item_type_name: config?.item_type_name || existingRow.item_type_name || "",
+      qty: Number(totalRowQty.toFixed(2)),
+      rate: effRate,
+      amount: Number(totalRowAmt.toFixed(2)),
+      categories_summary: summaryParts.join(" | "),
+      category_details: {
+        ...data,
+        matrix_col: nextSizeRows.length,
+        matrix_rows: nextSizeRows.map((sr, k) => ({
+          sl: k + 1,
+          size: sr.size || "",
+          size_code: sr.size_code || 1,
+          barcode: sr.barcode || "",
+          design_no: data.design_no || "",
+          qty: Number(sr.qty || 0),
+          rate: Number(sr.accepted_rate || effRate),
+        })),
+      },
+      size_rows: nextSizeRows,
+    };
+
+    setItemValueOverride(null);
+    setItemDetailsRows((prev) =>
+      prev.map((row, i) => (i === rowIdx ? updatedRow : row))
     );
     setCategoryModal({ open: false, rowIdx: -1, config: null, data: null, sizeMethodOpen: false, imageViewOpen: false });
+    // Auto-open Diff (PURCHASE ITEM PRICE DETAILS) immediately after Item Display OK
+    handleOpenDiffModal(rowIdx, updatedRow);
   };
 
   const handleSizeRowChange = (sizeIdx, field, val) => {
@@ -952,19 +1208,80 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
         const updatedSizes = (row.size_rows || []).map((sr, si) => {
           if (si !== sizeIdx) return sr;
           const next = { ...sr, [field]: val };
-          if (field === "discount_per" || field === "sales_price") {
-            const sp = parseFloat(next.sales_price) || 0;
+          if (field === "qty") {
+            const oldQty = parseFloat(sr.qty) || 0;
+            const oldRec = parseFloat(sr.actual_received_qty) || 0;
+            if (oldRec === oldQty || oldRec === 0) {
+              next.actual_received_qty = val === "" ? 0 : parseFloat(val) || 0;
+            }
+          } else if (field === "mtrs") {
+            const oldMtrs = parseFloat(sr.mtrs) || 0;
+            const oldRecM = parseFloat(sr.actual_received_mtrs) || 0;
+            if (oldRecM === oldMtrs || oldRecM === 0) {
+              next.actual_received_mtrs = val === "" ? 0 : parseFloat(val) || 0;
+            }
+          } else if (field === "net_rate") {
+            const nr = parseFloat(val) || 0;
+            const prof = parseFloat(next.profit_per) || 0;
+            if (prof > 0) {
+              const sp = Number((nr * (1 + prof / 100)).toFixed(2));
+              next.sales_price = sp;
+              next.mrp = sp;
+            }
+          } else if (field === "profit_per") {
+            const nr = parseFloat(next.net_rate) || 0;
+            const prof = parseFloat(val) || 0;
+            const sp = Number((nr * (1 + prof / 100)).toFixed(2));
+            next.sales_price = sp;
+            next.mrp = sp;
+          } else if (field === "sales_price") {
+            const nr = parseFloat(next.net_rate) || 0;
+            const sp = parseFloat(val) || 0;
+            next.profit_per = nr > 0 ? Number((((sp - nr) / nr) * 100).toFixed(2)) : 0;
             const dPer = parseFloat(next.discount_per) || 0;
-            next.discount_amount = Number(((sp * dPer) / 100).toFixed(2));
+            next.discount_amount = Number((sp - (sp * dPer) / 100).toFixed(2));
+          } else if (field === "discount_per") {
+            const sp = parseFloat(next.sales_price) || 0;
+            const dPer = parseFloat(val) || 0;
+            next.discount_amount = Number((sp - (sp * dPer) / 100).toFixed(2));
+          } else if (field === "discount_amount") {
+            const sp = parseFloat(next.sales_price) || 0;
+            const sd = parseFloat(val);
+            if (!Number.isNaN(sd) && sp > 0) {
+              next.discount_per = Number(Math.max(0, ((sp - sd) / sp) * 100).toFixed(2));
+            }
           }
           return next;
         });
-        return { ...row, size_rows: updatedSizes };
+
+        const nextRow = { ...row, size_rows: updatedSizes };
+        if (row.is_fabric && (field === "mtrs" || field === "accepted_rate")) {
+          const sumMtrs = updatedSizes.reduce((s, r2) => s + (parseFloat(r2.mtrs) || 0), 0);
+          const sumAmt = updatedSizes.reduce(
+            (s, r2) => s + (parseFloat(r2.mtrs) || 0) * (parseFloat(r2.accepted_rate || row.rate) || 0),
+            0
+          );
+          nextRow.qty = Number(sumMtrs.toFixed(2));
+          nextRow.amount = Number(sumAmt.toFixed(2));
+        } else if (!row.is_fabric && (field === "qty" || field === "accepted_rate")) {
+          const sumQty = updatedSizes.reduce((s, r2) => s + (parseFloat(r2.qty) || 0), 0);
+          const sumAmt = updatedSizes.reduce(
+            (s, r2) => s + (parseFloat(r2.qty) || 0) * (parseFloat(r2.accepted_rate || row.rate) || 0),
+            0
+          );
+          nextRow.qty = sumQty;
+          nextRow.amount = Number(sumAmt.toFixed(2));
+        }
+        return nextRow;
       })
     );
+    if (field === "qty" || field === "mtrs" || field === "accepted_rate") {
+      setItemValueOverride(null);
+    }
   };
 
   const totalItemValue = itemDetailsRows.reduce((acc, it) => acc + (parseFloat(it.amount) || 0), 0);
+  const effectiveItemValue = itemValueOverride !== null ? (parseFloat(itemValueOverride) || 0) : totalItemValue;
   const totalQty = itemDetailsRows.reduce((acc, it) => acc + (parseFloat(it.qty) || 0), 0);
   const totalMtrs = 0;
 
@@ -979,7 +1296,7 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
     return m.type === "-" ? acc - val : acc + val;
   }, 0);
 
-  const invoiceTotal = totalItemValue + marginNetTotal;
+  const invoiceTotal = effectiveItemValue + marginNetTotal;
 
   const handleSave = () => {
     if (entryMode === "view") return;
@@ -1079,19 +1396,20 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
         include_discount: pd.row_discount_inc !== false,
         accepted_rate: parseFloat(pd.accepted_rate) || parseFloat(row.rate) || 0,
         actual_received_qty: parseFloat(pd.actual_received_qty) || parseFloat(row.qty) || 0,
-        barcode_type: "Batch",
+        barcode_type: row.barcode_type || (row.is_fabric ? "Unique" : "Batch"),
         size_rows: (row.size_rows || []).map((sr) => ({
           barcode: sr.barcode || "",
           size: sr.size || "",
           size_code: parseInt(sr.size_code, 10) || 1,
           qty: parseFloat(sr.qty) || 0,
-          mtrs: 1,
+          mtrs: row.is_fabric ? (parseFloat(sr.mtrs) || 0) : 1,
           net_rate: parseFloat(sr.net_rate) || parseFloat(row.rate) || 0,
           profit_per: parseFloat(sr.profit_per) || 0,
           mrp: parseFloat(sr.mrp) || 0,
           sales_price: parseFloat(sr.sales_price) || 0,
           accepted_rate: parseFloat(sr.accepted_rate) || parseFloat(row.rate) || 0,
           actual_received_qty: parseFloat(sr.actual_received_qty) || parseFloat(sr.qty) || 0,
+          actual_received_mtrs: row.is_fabric ? (parseFloat(sr.actual_received_mtrs) || parseFloat(sr.mtrs) || 0) : 1,
           star_item: sr.star_item || "",
           discount_per: parseFloat(sr.discount_per) || 0,
           discount_amount: parseFloat(sr.discount_amount) || 0,
@@ -1123,7 +1441,7 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
       allow_partial: partialFlag,
       margin_per: parseFloat(billDefaultMargin) || 0,
       additional_per: rowDiscount ? parseFloat(additionalPer) || 0 : 0,
-      item_value: totalItemValue,
+      item_value: effectiveItemValue,
       invoice_value: invoiceTotal,
       cash_inv_amt: parseFloat(cashPaidAmt) || 0,
       posted_by: parseInt(representativeCode, 10) || 1,
@@ -1691,10 +2009,12 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                       <div className="pe-item-value-inline">
                         <span className="pe-label">Item Value</span>
                         <input
-                          type="text"
+                          type="number"
+                          step="0.01"
                           className="pe-control pe-num-right"
-                          readOnly
-                          value={totalItemValue.toFixed(2)}
+                          value={itemValueOverride !== null ? itemValueOverride : totalItemValue.toFixed(2)}
+                          onChange={(e) => setItemValueOverride(e.target.value)}
+                          disabled={entryMode === "view"}
                         />
                       </div>
                     </div>
@@ -2187,17 +2507,24 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                         <tr>
                           <th style={{ width: "28px" }}></th>
                           <th style={{ width: "8%" }}>Bar Code</th>
-                          <th style={{ width: "7%" }}>Size</th>
-                          <th style={{ width: "7%" }}>Qty</th>
-                          <th style={{ width: "8%" }}>Net Rate</th>
-                          <th style={{ width: "7%" }}>Profit (%)</th>
-                          <th style={{ width: "8%" }}>MRP</th>
-                          <th style={{ width: "9%" }}>Sales Price</th>
-                          <th style={{ width: "9%" }}>Accepted Rate</th>
-                          <th style={{ width: "10%" }}>Actual Received Qty</th>
-                          <th style={{ width: "9%" }}>Star Item</th>
-                          <th style={{ width: "8%" }}>Discount (%)</th>
-                          <th style={{ width: "10%" }}>Discount Amount</th>
+                          {activeDetailRow.is_fabric ? (
+                            <th style={{ width: "7%" }}>Mtrs</th>
+                          ) : (
+                            <th style={{ width: "7%" }}>Size</th>
+                          )}
+                          <th style={{ width: "6%" }}>Qty</th>
+                          <th style={{ width: "7%" }}>Net Rate</th>
+                          <th style={{ width: "6%" }}>Profit (%)</th>
+                          <th style={{ width: "7%" }}>MRP</th>
+                          <th style={{ width: "8%" }}>Sales Price</th>
+                          <th style={{ width: "8%" }}>Accepted Rate</th>
+                          <th style={{ width: "9%" }}>Actual Received Qty</th>
+                          {activeDetailRow.is_fabric && (
+                            <th style={{ width: "9%" }}>Actual Received Mtrs</th>
+                          )}
+                          <th style={{ width: "7%" }}>Star Item</th>
+                          <th style={{ width: "7%" }}>Discount (%)</th>
+                          <th style={{ width: "9%" }}>Discount Amount</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2214,18 +2541,31 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                               <input
                                 type="text"
                                 className="pe-cell-input"
+                                placeholder={entryMode === "add" ? "(Auto)" : ""}
                                 value={sr.barcode}
                                 onChange={(e) => handleSizeRowChange(sIdx, "barcode", e.target.value)}
                               />
                             </td>
-                            <td>
-                              <input
-                                type="text"
-                                className="pe-cell-input"
-                                value={sr.size}
-                                onChange={(e) => handleSizeRowChange(sIdx, "size", e.target.value)}
-                              />
-                            </td>
+                            {activeDetailRow.is_fabric ? (
+                              <td>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  className="pe-cell-input pe-num-right"
+                                  value={sr.mtrs}
+                                  onChange={(e) => handleSizeRowChange(sIdx, "mtrs", e.target.value)}
+                                />
+                              </td>
+                            ) : (
+                              <td>
+                                <input
+                                  type="text"
+                                  className="pe-cell-input"
+                                  value={sr.size}
+                                  onChange={(e) => handleSizeRowChange(sIdx, "size", e.target.value)}
+                                />
+                              </td>
+                            )}
                             <td>
                               <input
                                 type="number"
@@ -2287,6 +2627,17 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                                 onChange={(e) => handleSizeRowChange(sIdx, "actual_received_qty", e.target.value)}
                               />
                             </td>
+                            {activeDetailRow.is_fabric && (
+                              <td>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  className="pe-cell-input pe-num-right"
+                                  value={sr.actual_received_mtrs}
+                                  onChange={(e) => handleSizeRowChange(sIdx, "actual_received_mtrs", e.target.value)}
+                                />
+                              </td>
+                            )}
                             <td>
                               <input
                                 type="text"
@@ -2328,7 +2679,7 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                           setItemDetailsRows((p) =>
                             p.map((r, ri) =>
                               ri === activeItemIdx
-                                ? { ...r, size_rows: [...(r.size_rows || []), createEmptySizeRow(r.rate)] }
+                                ? { ...r, size_rows: [...(r.size_rows || []), createEmptySizeRow(r.rate, !!r.is_fabric)] }
                                 : r
                             )
                           );
@@ -2465,7 +2816,7 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                         {totalQty}
                       </span>
                       <span className="pe-grid-metric-box" style={{ minWidth: "110px" }}>
-                        {totalItemValue > 0 ? totalItemValue.toFixed(2) : 0}
+                        {effectiveItemValue > 0 ? effectiveItemValue.toFixed(2) : 0}
                       </span>
                     </div>
                   </div>
@@ -3538,10 +3889,11 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                     </div>
 
                     <div className="pe-cat-row">
-                      <label className="pe-label">Increment</label>
+                      <label className={`pe-label ${categoryModal.config.is_fabric ? "pe-label-muted" : ""}`}>Increment</label>
                       <input
                         type="number"
-                        className="pe-control pe-num-right"
+                        disabled={!!categoryModal.config.is_fabric}
+                        className={`pe-control pe-num-right ${categoryModal.config.is_fabric ? "pe-shaded" : ""}`}
                         value={categoryModal.data.increment}
                         onChange={(e) =>
                           setCategoryModal((p) => ({ ...p, data: { ...p.data, increment: e.target.value } }))
@@ -3550,13 +3902,15 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                     </div>
 
                     <div className="pe-cat-row" style={{ position: "relative" }}>
-                      <label className="pe-label">Size Method</label>
+                      <label className={`pe-label ${categoryModal.config.is_fabric ? "pe-label-muted" : ""}`}>Size Method</label>
                       <div>
                         <button
                           type="button"
-                          className="pe-tax-combo-trigger"
+                          disabled={!!categoryModal.config.is_fabric}
+                          className={`pe-tax-combo-trigger ${categoryModal.config.is_fabric ? "pe-shaded" : ""}`}
                           style={{ border: "1px solid #b8b2a2", height: "22px" }}
                           onClick={() =>
+                            !categoryModal.config.is_fabric &&
                             setCategoryModal((p) => ({ ...p, sizeMethodOpen: !p.sizeMethodOpen }))
                           }
                         >
@@ -3639,9 +3993,12 @@ export default function PurchaseEntry({ adminId, isUpdation = false, onClose, on
                   {/* Right Column: Qty, Rate, Image, Load / Clear, Row Copy */}
                   <div className="pe-cat-col">
                     <div className="pe-cat-row">
-                      <label className="pe-label">Qty</label>
+                      <label className="pe-label">
+                        {categoryModal.config.is_fabric ? "Mtrs" : "Qty"}
+                      </label>
                       <input
                         type="number"
+                        step={categoryModal.config.is_fabric ? "0.01" : "1"}
                         className="pe-control pe-num-right"
                         value={categoryModal.data.qty}
                         onChange={(e) =>

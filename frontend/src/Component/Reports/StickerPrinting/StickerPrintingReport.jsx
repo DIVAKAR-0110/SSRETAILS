@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./StickerPrintingReport.css";
 
-const API_BASE = "http://127.0.0.1:8000/api";
+const API_BASE = "http://127.0.0.1:8000";
 
 export default function StickerPrintingReport({ adminId, onClose, onExit }) {
   const [printMode, setPrintMode] = useState("Manual"); // Manual, Invoice

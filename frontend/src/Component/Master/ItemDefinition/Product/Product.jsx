@@ -349,7 +349,7 @@ export default function Product({ adminId = 1, onExit, onClose }) {
           taxes: d.taxes?.length ? d.taxes : p.taxes,
         }));
       })
-      .catch(() => {});
+      .catch(() => { });
   };
 
   const toggleAllCategory = (catCode, checked) => {
@@ -417,6 +417,11 @@ export default function Product({ adminId = 1, onExit, onClose }) {
     return opt ? opt.name : "";
   };
 
+  const isTextileFabric = (typeCode) => {
+    const found = itemTypes.find((t) => Number(t.id) === Number(typeCode));
+    return Boolean(found && String(found.name || "").trim().toUpperCase() === "TEXTILE-FABRIC");
+  };
+
   const handleSave = () => {
     if (!form.name.trim() || !form.shortname.trim() || !form.item_code || !form.item_type_code) {
       setStatusMsg("Name, Short Name, Item Name, and Item Type are required.");
@@ -442,7 +447,8 @@ export default function Product({ adminId = 1, onExit, onClose }) {
       allow_lock_sales_discount: form.allow_lock_sales_discount ? 1 : 0,
       admin_id: Number(adminId || 1),
       category_mas: categoryMas,
-      fixed_codes: form.barcode_type === "Fixed" ? form.fixed_codes.filter((r) => r.barcode.trim()) : [],
+      barcode_type: isTextileFabric(form.item_type_code) ? "Unique" : (form.barcode_type || "Unique"),
+      fixed_codes: form.barcode_type === "Fixed" && !isTextileFabric(form.item_type_code) ? form.fixed_codes.filter((r) => r.barcode.trim()) : [],
       margins: form.margin_setup_reqd ? form.margins : [],
       companies: form.companies.filter((r) => Number(r.company_code) > 0),
       incentives: form.salesman_incentive || form.incentive_qty_based ? form.incentives : [],
@@ -572,7 +578,15 @@ export default function Product({ adminId = 1, onExit, onClose }) {
                     className="product-form-select"
                     disabled={ro}
                     value={form.item_type_code || 0}
-                    onChange={(e) => setForm((p) => ({ ...p, item_type_code: Number(e.target.value) }))}
+                    onChange={(e) => {
+                      const nextCode = Number(e.target.value);
+                      const forceUnique = isTextileFabric(nextCode);
+                      setForm((p) => ({
+                        ...p,
+                        item_type_code: nextCode,
+                        barcode_type: forceUnique ? "Unique" : p.barcode_type,
+                      }));
+                    }}
                   >
                     <option value={0}>[SELECT]</option>
                     {itemTypes.map((t) => (
@@ -614,14 +628,14 @@ export default function Product({ adminId = 1, onExit, onClose }) {
                   <label className="product-form-label">Barcode Type</label>
                   <select
                     className="product-form-select"
-                    disabled={ro}
-                    value={form.barcode_type || "Unique"}
+                    disabled={ro || isTextileFabric(form.item_type_code)}
+                    title={isTextileFabric(form.item_type_code) ? "Barcode Type is always Unique for TEXTILE-FABRIC" : undefined}
+                    value={isTextileFabric(form.item_type_code) ? "Unique" : (form.barcode_type || "Unique")}
                     onChange={(e) => setForm((p) => ({ ...p, barcode_type: e.target.value }))}
                   >
                     <option value="Unique">Unique</option>
+                    <option value="Batch">Batch</option>
                     <option value="Fixed">Fixed</option>
-                    <option value="Common">Common</option>
-                    <option value="Lot">Lot</option>
                   </select>
                 </div>
 

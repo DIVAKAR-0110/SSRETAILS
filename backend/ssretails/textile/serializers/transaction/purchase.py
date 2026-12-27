@@ -22,6 +22,7 @@ class PurchaseSizeDetItemSerializer(serializers.Serializer):
     sales_price = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
     accepted_rate = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
     actual_received_qty = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+    actual_received_mtrs = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
     star_item = serializers.CharField(max_length=100, required=False, allow_blank=True, default='')
     discount_per = serializers.DecimalField(max_digits=10, decimal_places=5, default=0)
     discount_amount = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
@@ -61,6 +62,7 @@ class PurchaseDetItemSerializer(serializers.Serializer):
     include_fixed_discount = serializers.BooleanField(default=True)
     accepted_rate = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
     actual_received_qty = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
+    actual_received_mtrs = serializers.DecimalField(max_digits=18, decimal_places=5, default=0)
     barcode_type = serializers.CharField(max_length=15, required=False, allow_blank=True, default='Batch')
     size_rows = PurchaseSizeDetItemSerializer(many=True, required=False, default=[])
 

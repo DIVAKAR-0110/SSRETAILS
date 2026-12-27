@@ -170,13 +170,15 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
             } for r in cursor.fetchall()]
 
             cursor.execute("""
-                SELECT Code, Name, ISNULL(ShortName, ''), ISNULL(MultipleSize, 0),
-                       ISNULL(MarginSetupReqd, 0), ISNULL(SalesDiscPer, 0),
-                       ISNULL(AddSalesDiscPer, 0), ISNULL(AddSalesDiscPerInclude, 0),
-                       ISNULL(StarItem, ''), ISNULL(HsnCode, ''), ISNULL(ProductSaleRate, 0)
-                FROM GANESHSSRETAIL.dbo.ProductMas WITH (NOLOCK)
-                WHERE ISNULL(Active, 1) = 1
-                ORDER BY Name
+                SELECT p.Code, p.Name, ISNULL(p.ShortName, ''), ISNULL(p.MultipleSize, 0),
+                       ISNULL(p.MarginSetupReqd, 0), ISNULL(p.SalesDiscPer, 0),
+                       ISNULL(p.AddSalesDiscPer, 0), ISNULL(p.AddSalesDiscPerInclude, 0),
+                       ISNULL(p.StarItem, ''), ISNULL(p.HsnCode, ''), ISNULL(p.ProductSaleRate, 0),
+                       ISNULL(p.ItemTypeCode, 0), ISNULL(t.Name, ''), ISNULL(p.BarcodeType, 'Batch')
+                FROM GANESHSSRETAIL.dbo.ProductMas p WITH (NOLOCK)
+                LEFT JOIN GANESHSSRETAIL.dbo.ItemTypeMas t WITH (NOLOCK) ON t.Code = p.ItemTypeCode
+                WHERE ISNULL(p.Active, 1) = 1
+                ORDER BY p.Name
             """)
             products = [{
                 'code': r[0],
@@ -190,6 +192,10 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                 'star_item': (r[8] or '').strip(),
                 'hsn_code': (r[9] or '').strip(),
                 'product_sale_rate': float(r[10] or 0),
+                'item_type_code': int(r[11] or 0),
+                'item_type_name': (r[12] or '').strip(),
+                'barcode_type': (r[13] or 'Batch').strip(),
+                'is_fabric': (r[12] or '').strip().upper() == 'TEXTILE-FABRIC',
             } for r in cursor.fetchall()]
 
             cursor.execute("""
@@ -285,15 +291,31 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
     def product_category_config(self, request):
         product_code = int(request.query_params.get('product_code') or 0)
         product_name = ''
+        item_type_code = 0
+        item_type_name = ''
+        barcode_type = 'Batch'
+        is_fabric = False
         categories = []
         sizes = []
         dry_wash_enabled = False
 
         with connections['default'].cursor() as cursor:
             if product_code > 0:
-                cursor.execute("SELECT Name FROM GANESHSSRETAIL.dbo.ProductMas WITH (NOLOCK) WHERE Code = %s", [product_code])
+                cursor.execute("""
+                    SELECT p.Name, ISNULL(p.ItemTypeCode, 0), ISNULL(t.Name, ''), ISNULL(p.BarcodeType, 'Batch')
+                    FROM GANESHSSRETAIL.dbo.ProductMas p WITH (NOLOCK)
+                    LEFT JOIN GANESHSSRETAIL.dbo.ItemTypeMas t WITH (NOLOCK) ON t.Code = p.ItemTypeCode
+                    WHERE p.Code = %s
+                """, [product_code])
                 prow = cursor.fetchone()
-                product_name = (prow[0] or '').strip() if prow else ''
+                if prow:
+                    product_name = (prow[0] or '').strip()
+                    item_type_code = int(prow[1] or 0)
+                    item_type_name = (prow[2] or '').strip()
+                    barcode_type = (prow[3] or 'Batch').strip()
+                    is_fabric = item_type_name.upper() == 'TEXTILE-FABRIC'
+                    if is_fabric:
+                        barcode_type = 'Unique'
 
                 try:
                     cursor.execute("SELECT TOP 1 ISNULL(DryWash, 0) FROM GANESHSSRETAIL.dbo.PurchaseSetupMas WITH (NOLOCK)")
@@ -374,6 +396,10 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
         return Response({
             'product_code': product_code,
             'product_name': product_name,
+            'item_type_code': item_type_code,
+            'item_type_name': item_type_name,
+            'barcode_type': barcode_type,
+            'is_fabric': is_fabric,
             'is_product_selected': product_code > 0,
             'dry_wash_enabled': dry_wash_enabled,
             'categories': categories,
@@ -472,15 +498,37 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
             size_rows = sp_mode4('PURCHASESIZEDET')
             ref_rows = sp_mode4('REFENTRYNO')
 
-        # Lookup TaxTypeMas & Size names for UI display
+        # Lookup TaxTypeMas, ItemCategoryMas1..9 names, Size names, and StockAttach generated barcodes for UI display
         tax_name_map = {}
         size_name_map = {}
+        cat_label_map = {
+            1: 'Brand', 2: 'Type', 3: 'Style', 4: 'Pattern', 5: 'Color',
+            6: 'Hsn Code', 7: 'Floor', 8: 'Section', 9: 'Section Group',
+        }
+        cat_name_maps = {}
+        stock_attach_map = {}
         try:
             with connections['default'].cursor() as cursor:
                 cursor.execute("SELECT Code, Name FROM GANESHSSRETAIL.dbo.TaxTypeMas WITH (NOLOCK)")
                 tax_name_map = {int(r[0]): (r[1] or '').strip() for r in cursor.fetchall()}
                 cursor.execute("SELECT Code, Name FROM GANESHSSRETAIL.dbo.ItemCategoryMas10 WITH (NOLOCK)")
                 size_name_map = {int(r[0]): (r[1] or '').strip() for r in cursor.fetchall()}
+                for ci in range(1, 10):
+                    try:
+                        cursor.execute(f"SELECT Code, Name FROM GANESHSSRETAIL.dbo.ItemCategoryMas{ci} WITH (NOLOCK)")
+                        cat_name_maps[ci] = {int(r[0]): (r[1] or '').strip() for r in cursor.fetchall()}
+                    except Exception:
+                        cat_name_maps[ci] = {}
+        except Exception:
+            pass
+        try:
+            with connections['transaction'].cursor() as tcur:
+                tcur.execute("""
+                    SELECT PurSizeDetCode, BarCode
+                    FROM GANESHSSRETAILTRAN.dbo.StockAttach WITH (NOLOCK)
+                    WHERE EntryID = %s AND ISNULL(BarCode, '') <> ''
+                """, [entry_id])
+                stock_attach_map = {int(r[0]): (r[1] or '').strip() for r in tcur.fetchall()}
         except Exception:
             pass
 
@@ -488,9 +536,13 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
         size_by_det = {}
         for sr in size_rows:
             mas_order = int(sr.get('MASENTRYORDERID') or 0)
+            s_order_id = int(sr.get('ENTRYORDERID') or 0)
             s_code = int(sr.get('SIZEORDER') or 0)
+            resolved_bc = (sr.get('BARCODE') or '').strip() or stock_attach_map.get(s_order_id, '')
+            disc_pct = float(sr.get('DISCOUNTPERCENT') or 0)
+            disc_rate = float(sr.get('DISCOUNTRATE') or 0)
             size_by_det.setdefault(mas_order, []).append({
-                'barcode': (sr.get('BARCODE') or '').strip(),
+                'barcode': resolved_bc,
                 'size': size_name_map.get(s_code, ''),
                 'size_code': s_code,
                 'qty': float(sr.get('QTY') or 0),
@@ -501,22 +553,34 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                 'sales_price': float(sr.get('SALESPRICE') or 0),
                 'accepted_rate': float(sr.get('ACCEPTEDRATE') or 0),
                 'actual_received_qty': float(sr.get('ACTUALRECEIVEDQTY') or 0),
+                'actual_received_mtrs': float(sr.get('ACTUALRECEIVEDMTRS') or sr.get('SIZEMTRS') or 0),
                 'star_item': '',
-                'discount_per': float(sr.get('DISCOUNTPERCENT') or 0),
-                'discount_amount': float(sr.get('DISCOUNTRATE') or 0),
+                'discount_per': disc_pct,
+                'discount_amount': disc_rate,
+                'sd_rate': disc_rate,
             })
 
         items = []
         for d in det_rows:
             e_order = int(d.get('ENTRYORDERID') or 0)
-            cat_codes = {i: str(int(d.get(f'ITEMCATEGORYCODE{i}') or 0)) for i in range(1, 10) if int(d.get(f'ITEMCATEGORYCODE{i}') or 0) > 0}
+            cat_codes = {str(i): str(int(d.get(f'ITEMCATEGORYCODE{i}') or 0)) for i in range(1, 10) if int(d.get(f'ITEMCATEGORYCODE{i}') or 0) > 0}
+            design_no_val = (d.get('DESIGNNO') or '').strip()
+            summary_parts = []
+            for ci in range(1, 10):
+                code_str = cat_codes.get(str(ci))
+                if code_str:
+                    cname = cat_name_maps.get(ci, {}).get(int(code_str), '')
+                    if cname:
+                        summary_parts.append(f"{cat_label_map[ci]}: {cname}")
+            if design_no_val:
+                summary_parts.append(f"Design: {design_no_val}")
             items.append({
                 'entry_order_id': e_order,
                 'barcode': (d.get('FIXEDCODE') or '').strip(),
                 'particulars': (d.get('PARTICULARS') or '').strip(),
                 'product_code': int(d.get('PRODUCTCODE') or 0),
                 'item_code': int(d.get('ITEMCODE') or 0),
-                'design_no': (d.get('DESIGNNO') or '').strip(),
+                'design_no': design_no_val,
                 'qty': float(d.get('QTY') or 0),
                 'mtrs': float(d.get('MTRS') or 0),
                 'rate': float(d.get('RATE') or 0),
@@ -533,6 +597,7 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                 'guarantee': bool(d.get('GURANTEE')),
                 'dry_wash': bool(d.get('DRYWASH')),
                 'category_codes': cat_codes,
+                'categories_summary': ' | '.join(summary_parts),
                 'purchase_tax1_code': int(d.get('PURCHASETAX1CODE') or 0),
                 'purchase_tax1_per': float(d.get('PURCHASETAX1PERCENT') or 0),
                 'sales_tax1_code': int(d.get('SALESTAX1CODE') or 0),
@@ -688,12 +753,13 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
         total_item_val = Decimal(str(data.get('item_value', 0))) or computed_item_val
         invoice_val = Decimal(str(data.get('invoice_value', 0))) or total_item_val
 
-        # Lookup active BarcodeSetupMas parameters for SPTRANS_PURCHASESIZE_DET
-        setup_code, increment_type, char_length = 0, 0, 9
+        # Lookup active BarcodeSetupMas & BarcodeSetupDet parameters for SPTRANS_PURCHASESIZE_DET
+        setup_code, increment_type, char_length, barcode_prefix, bc_gen_type = 0, 0, 9, '', 7
         try:
             with connections['default'].cursor() as bcursor:
                 bcursor.execute("""
-                    SELECT TOP 1 Code, ISNULL(IncrementType, 0), ISNULL(FixedLength, 9)
+                    SELECT TOP 1 Code, ISNULL(IncrementType, 0), ISNULL(FixedLength, 9),
+                           ISNULL(isDateWise, 0), ISNULL(isMonthWise, 0)
                     FROM GANESHSSRETAIL.dbo.BarcodeSetupMas WITH (NOLOCK)
                     WHERE LocationCode = %s
                     ORDER BY ValidTo DESC, Code DESC
@@ -703,6 +769,21 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                     setup_code = int(brow[0] or 0)
                     increment_type = 1 if brow[1] else 0
                     char_length = int(brow[2] or 9)
+                    if brow[3]:
+                        bc_gen_type = 5
+                    elif brow[4]:
+                        bc_gen_type = 6
+                    else:
+                        bc_gen_type = 7
+                    bcursor.execute("""
+                        SELECT TOP 1 ISNULL(Prefix, '')
+                        FROM GANESHSSRETAIL.dbo.BarcodeSetupDet WITH (NOLOCK)
+                        WHERE SetupCode = %s AND UPPER(LTRIM(RTRIM(ISNULL(Particulars, '')))) = 'PREFIX'
+                        ORDER BY EntryOrderID
+                    """, [setup_code])
+                    prow = bcursor.fetchone()
+                    if prow:
+                        barcode_prefix = (prow[0] or '').strip()
         except Exception:
             pass
 
@@ -842,15 +923,22 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
 
             for sr in s_rows:
                 size_order_id += 1
-                total_barcode_count += 1
                 sr_qty = Decimal(str(sr.get('qty', 0)))
                 sr_act_qty = Decimal(str(sr.get('actual_received_qty', sr_qty) or sr_qty))
+                sr_mtrs = Decimal(str(sr.get('mtrs', 1) or 1))
+                sr_act_mtrs = Decimal(str(sr.get('actual_received_mtrs', sr_mtrs) or sr_mtrs))
                 sr_net = Decimal(str(sr.get('net_rate', landed) or landed))
                 sr_mrp = Decimal(str(sr.get('mrp', mrp) or mrp))
                 sr_sp = Decimal(str(sr.get('sales_price', sales_rate) or sales_rate))
                 sr_acc = Decimal(str(sr.get('accepted_rate', acc_rate) or acc_rate))
                 sr_prof = Decimal(str(sr.get('profit_per', prof_per) or prof_per))
                 sr_bc = (sr.get('barcode') or '').strip()
+                if not sr_bc:
+                    total_barcode_count += 1
+                    sr_bc = f"{barcode_prefix}@"
+                    row_bc_count = total_barcode_count
+                else:
+                    row_bc_count = 0
                 xml_parts.append(
                     f'<PURCHASESIZEDET>'
                     f'<ENTRYORDERID>{size_order_id}</ENTRYORDERID>'
@@ -859,7 +947,7 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                     f'<BARCODE>{_xml_val(sr_bc)}</BARCODE>'
                     + ''.join(f'<VALUEITEMCATEGORY{ci+1}>{cats[ci]}</VALUEITEMCATEGORY{ci+1}>' for ci in range(9))
                     + f'<SIZEORDER>{int(sr.get("size_code", 1) or 1)}</SIZEORDER>'
-                    f'<QTY>{sr_qty}</QTY><SIZEMTRS>{Decimal(str(sr.get("mtrs", 1) or 1))}</SIZEMTRS><RETQTY>0</RETQTY>'
+                    f'<QTY>{sr_qty}</QTY><SIZEMTRS>{sr_mtrs}</SIZEMTRS><RETQTY>0</RETQTY>'
                     f'<HIDENETRATE>{sr_net}</HIDENETRATE>'
                     f'<PURCHASEROWDISCOUNTPERCENT>0</PURCHASEROWDISCOUNTPERCENT><PURCHASEROWDISCOUNTAMOUNT>0</PURCHASEROWDISCOUNTAMOUNT>'
                     f'<HIDEPROFITPERCENT>{sr_prof}</HIDEPROFITPERCENT><MRP>{sr_mrp}</MRP>'
@@ -867,15 +955,29 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                     f'<DISCOUNTRATE>{Decimal(str(sr.get("discount_amount", 0)))}</DISCOUNTRATE>'
                     f'<FIXEDDISCOUNTPERCENT>0</FIXEDDISCOUNTPERCENT><FIXEDDISCOUNTRATE>0</FIXEDDISCOUNTRATE>'
                     f'<HIDESALESPRICE>{sr_sp}</HIDESALESPRICE><ACCEPTEDRATE>{sr_acc}</ACCEPTEDRATE>'
-                    f'<ACTUALRECEIVEDQTY>{sr_act_qty}</ACTUALRECEIVEDQTY><ACTUALRECEIVEDMTRS>1</ACTUALRECEIVEDMTRS>'
+                    f'<ACTUALRECEIVEDQTY>{sr_act_qty}</ACTUALRECEIVEDQTY><ACTUALRECEIVEDMTRS>{sr_act_mtrs}</ACTUALRECEIVEDMTRS>'
                     f'<OFFERQTY>0</OFFERQTY><OFFERMTRS>1</OFFERMTRS>'
                     f'<WHOLESALEPROFITPERCENT>{sr_prof}</WHOLESALEPROFITPERCENT><WHOLESALEPROFITAMOUNT>0</WHOLESALEPROFITAMOUNT>'
                     f'<WHOLESALEPRICE>{sr_sp}</WHOLESALEPRICE>'
                     f'<GUARANTEE>{_xml_val(bool(it.get("guarantee", False)))}</GUARANTEE>'
                     f'<DRYWASH>{_xml_val(bool(it.get("dry_wash", False)))}</DRYWASH>'
-                    f'<BARCODECOUNT>{total_barcode_count}</BARCODECOUNT>'
+                    f'<BARCODECOUNT>{row_bc_count}</BARCODECOUNT>'
                     f'<DETENTRYORDERID>{size_order_id}</DETENTRYORDERID>'
                     f'<BARCODETYPE>{_xml_val(bc_type.upper())}</BARCODETYPE>'
+                    f'<PRODUCTCODE>{int(it.get("product_code", 1) or 1)}</PRODUCTCODE>'
+                    f'<ITEMCODE>{int(it.get("item_code", 1) or 1)}</ITEMCODE>'
+                    f'<DESIGNNO>{_xml_val(it.get("design_no") or "")}</DESIGNNO>'
+                    f'<PARTICULARS>{_xml_val(it.get("particulars") or "")}</PARTICULARS>'
+                    f'<PURRATE>{rate}</PURRATE>'
+                    f'<PBRATE>{rate}</PBRATE>'
+                    f'<PURCHASETAX1CODE>{ptax1_code}</PURCHASETAX1CODE>'
+                    f'<PURCHASETAX1PER>{ptax1_per}</PURCHASETAX1PER>'
+                    f'<SALESTAX1CODE>{stax1_code}</SALESTAX1CODE>'
+                    f'<SALESTAX1PER>{stax1_per}</SALESTAX1PER>'
+                    f'<IMAGENAME>{_xml_val(it.get("image_name") or "")}</IMAGENAME>'
+                    f'<ALLOWSALE>TRUE</ALLOWSALE>'
+                    f'<STOCKMAINTAIN>TRUE</STOCKMAINTAIN>'
+                    f'<ALLOWNEGATIVESTOCK>FALSE</ALLOWNEGATIVESTOCK>'
                     f'<STOCKIN>0</STOCKIN>'
                     f'</PURCHASESIZEDET>'
                 )
@@ -929,6 +1031,7 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                         @INCREMENTTYPE = %s,
                         @CHARLENGTH = %s,
                         @TOTALBARCODE = %s,
+                        @BARCODEGENERATIONTYPE = %s,
                         @ENTRYNOTYPE = 0,
                         @GENERATEENTRYID = %s,
                         @ISEXPORT = 0,
@@ -975,6 +1078,7 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                     increment_type,
                     char_length,
                     total_barcode_count,
+                    bc_gen_type,
                     1 if mode == 0 else 0,
                 ])
                 res_row = None
@@ -1005,12 +1109,28 @@ class PurchaseEntryViewSet(viewsets.ViewSet):
                     if eid_row:
                         entry_id = eid_row[0]
 
+                generated_barcodes = []
+                if entry_id:
+                    tcursor.execute("""
+                        SELECT PurSizeDetCode, BarCode
+                        FROM GANESHSSRETAILTRAN.dbo.StockAttach WITH (NOLOCK)
+                        WHERE EntryID = %s AND ISNULL(BarCode, '') <> ''
+                        ORDER BY PurSizeDetCode
+                    """, [entry_id])
+                    generated_barcodes = [
+                        {'order_id': int(br[0] or 0), 'barcode': (br[1] or '').strip()}
+                        for br in tcursor.fetchall()
+                    ]
+
         action_label = 'updated' if mode == 1 else 'saved'
+        bc_list = [b['barcode'] for b in generated_barcodes if b.get('barcode')]
+        bc_suffix = f" Barcodes: {', '.join(bc_list)}" if bc_list else ""
         return Response({
             'success': True,
-            'message': f'Purchase Entry {out_entry_no} {action_label} successfully.',
+            'message': f'Purchase Entry {out_entry_no} {action_label} successfully.{bc_suffix}',
             'entry_no': out_entry_no,
             'entry_id': entry_id,
+            'generated_barcodes': generated_barcodes,
         })
 
     @action(detail=False, methods=['post'], url_path='cancel-purchase')

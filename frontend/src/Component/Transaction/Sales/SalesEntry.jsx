@@ -99,7 +99,7 @@ export default function SalesEntry({ adminId, onClose, onExit }) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const handleClose = onClose || onExit || (() => {});
+  const handleClose = onClose || onExit || (() => { });
 
   // Live ticking clock for TIME field
   useEffect(() => {
@@ -222,14 +222,14 @@ export default function SalesEntry({ adminId, onClose, onExit }) {
             const updated = prev.map((r, i) =>
               i === idx
                 ? recalcRow({
-                    ...r,
-                    barcode: it.barcode,
-                    description: it.description,
-                    product_code: it.product_code || 1,
-                    qty: r.qty > 0 ? r.qty : 1,
-                    rate: it.rate || 0,
-                    sale_disc_per: it.sale_disc_per || 0,
-                  })
+                  ...r,
+                  barcode: it.barcode,
+                  description: it.description,
+                  product_code: it.product_code || 1,
+                  qty: r.qty > 0 ? r.qty : 1,
+                  rate: it.rate || 0,
+                  sale_disc_per: it.sale_disc_per || 0,
+                })
                 : r
             );
             if (idx === updated.length - 1) {
@@ -310,7 +310,7 @@ export default function SalesEntry({ adminId, onClose, onExit }) {
             .then((lr) => {
               if (Array.isArray(lr.data?.last_bills)) setLastBills(lr.data.last_bills);
             })
-            .catch(() => {});
+            .catch(() => { });
         } else {
           setStatusMsg(res.data?.message || "Save failed.");
           setIsSuccess(false);
@@ -538,6 +538,7 @@ export default function SalesEntry({ adminId, onClose, onExit }) {
                   style={{ textAlign: "center", fontWeight: 500 }}
                   value={counterName}
                   onChange={(e) => setCounterName(e.target.value)}
+                  disabled="True"
                 />
                 <label className="se-check-inline">
                   <input

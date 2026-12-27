@@ -1,6 +1,7 @@
 import csv
 import io
 import pyodbc
+from django.db import connections
 from django.http import HttpResponse
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
@@ -98,8 +99,8 @@ class StockTransferReportViewSet(viewsets.ViewSet):
         try:
             with get_mas_connection() as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT LocationCode, LocationName FROM LocationMas WHERE Active=1 ORDER BY LocationName")
-                locations = [{"LocationCode": r[0], "LocationName": r[1]} for r in cur.fetchall()]
+                cur.execute("SELECT Code, Name FROM LocationMas WHERE ISNULL(Active, 1)=1 ORDER BY Name")
+                locations = [{"LocationCode": int(r[0]), "LocationName": (r[1] or "").strip()} for r in cur.fetchall()]
                 return Response({"locations": locations})
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -181,8 +182,8 @@ class STNDocumentReportViewSet(viewsets.ViewSet):
         try:
             with get_mas_connection() as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT LocationCode, LocationName FROM LocationMas WHERE Active=1 ORDER BY LocationName")
-                locations = [{"LocationCode": r[0], "LocationName": r[1]} for r in cur.fetchall()]
+                cur.execute("SELECT Code, Name FROM LocationMas WHERE ISNULL(Active, 1)=1 ORDER BY Name")
+                locations = [{"LocationCode": int(r[0]), "LocationName": (r[1] or "").strip()} for r in cur.fetchall()]
                 return Response({"locations": locations})
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -271,8 +272,8 @@ class StockInwardVerificationReportViewSet(viewsets.ViewSet):
         try:
             with get_mas_connection() as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT LocationCode, LocationName FROM LocationMas WHERE Active=1 ORDER BY LocationName")
-                locations = [{"LocationCode": r[0], "LocationName": r[1]} for r in cur.fetchall()]
+                cur.execute("SELECT Code, Name FROM LocationMas WHERE ISNULL(Active, 1)=1 ORDER BY Name")
+                locations = [{"LocationCode": int(r[0]), "LocationName": (r[1] or "").strip()} for r in cur.fetchall()]
             with get_tran_connection() as conn:
                 cur = conn.cursor()
                 cur.execute("SELECT DISTINCT TOP 50 EntryNO FROM Trans_StkInwrd_Verification_Mas ORDER BY EntryNO DESC")
@@ -363,8 +364,8 @@ class ManualStockTransferReportViewSet(viewsets.ViewSet):
         try:
             with get_mas_connection() as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT LocationCode, LocationName FROM LocationMas WHERE Active=1 ORDER BY LocationName")
-                locations = [{"LocationCode": r[0], "LocationName": r[1]} for r in cur.fetchall()]
+                cur.execute("SELECT Code, Name FROM LocationMas WHERE ISNULL(Active, 1)=1 ORDER BY Name")
+                locations = [{"LocationCode": int(r[0]), "LocationName": (r[1] or "").strip()} for r in cur.fetchall()]
             with get_tran_connection() as conn:
                 cur = conn.cursor()
                 cur.execute("SELECT DISTINCT TOP 50 EntryNo FROM Trans_ManualSTN_Det ORDER BY EntryNo DESC")
@@ -451,8 +452,8 @@ class ReturnBillCopyReportViewSet(viewsets.ViewSet):
         try:
             with get_mas_connection() as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT LocationCode, LocationName FROM LocationMas WHERE Active=1 ORDER BY LocationName")
-                locations = [{"LocationCode": r[0], "LocationName": r[1]} for r in cur.fetchall()]
+                cur.execute("SELECT Code, Name FROM LocationMas WHERE ISNULL(Active, 1)=1 ORDER BY Name")
+                locations = [{"LocationCode": int(r[0]), "LocationName": (r[1] or "").strip()} for r in cur.fetchall()]
                 cur.execute("SELECT Code, Name FROM CounterMas WHERE Active=1 ORDER BY Name")
                 counters = [{"Code": r[0], "Name": r[1]} for r in cur.fetchall()]
                 cur.execute("SELECT Code, SystemName FROM SystemMas WHERE Active=1 ORDER BY SystemName")
@@ -524,8 +525,8 @@ class SalesReturnBillWiseReportViewSet(viewsets.ViewSet):
         try:
             with get_mas_connection() as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT LocationCode, LocationName FROM LocationMas WHERE Active=1 ORDER BY LocationName")
-                locations = [{"LocationCode": r[0], "LocationName": r[1]} for r in cur.fetchall()]
+                cur.execute("SELECT Code, Name FROM LocationMas WHERE ISNULL(Active, 1)=1 ORDER BY Name")
+                locations = [{"LocationCode": int(r[0]), "LocationName": (r[1] or "").strip()} for r in cur.fetchall()]
                 cur.execute("SELECT CompanyCode, CompanyName FROM CompanyMas WHERE Active=1 ORDER BY CompanyName")
                 companies = [{"CompanyCode": r[0], "CompanyName": r[1]} for r in cur.fetchall()]
                 return Response({"locations": locations, "companies": companies})
@@ -613,8 +614,8 @@ class SalesReturnRegisterReportViewSet(viewsets.ViewSet):
         try:
             with get_mas_connection() as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT LocationCode, LocationName FROM LocationMas WHERE Active=1 ORDER BY LocationName")
-                locations = [{"LocationCode": r[0], "LocationName": r[1]} for r in cur.fetchall()]
+                cur.execute("SELECT Code, Name FROM LocationMas WHERE ISNULL(Active, 1)=1 ORDER BY Name")
+                locations = [{"LocationCode": int(r[0]), "LocationName": (r[1] or "").strip()} for r in cur.fetchall()]
                 cur.execute("SELECT CompanyCode, CompanyName FROM CompanyMas WHERE Active=1 ORDER BY CompanyName")
                 companies = [{"CompanyCode": r[0], "CompanyName": r[1]} for r in cur.fetchall()]
                 return Response({"locations": locations, "companies": companies})
@@ -716,8 +717,8 @@ class SalesReturnVerificationReportViewSet(viewsets.ViewSet):
         try:
             with get_mas_connection() as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT LocationCode, LocationName FROM LocationMas WHERE Active=1 ORDER BY LocationName")
-                locations = [{"LocationCode": r[0], "LocationName": r[1]} for r in cur.fetchall()]
+                cur.execute("SELECT Code, Name FROM LocationMas WHERE ISNULL(Active, 1)=1 ORDER BY Name")
+                locations = [{"LocationCode": int(r[0]), "LocationName": (r[1] or "").strip()} for r in cur.fetchall()]
                 return Response({"locations": locations})
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -773,7 +774,7 @@ class StickerPrintingReportViewSet(viewsets.ViewSet):
             LEFT JOIN GANESHSSRETAIL.dbo.ItemCategoryMas3 ic3 ON s.ItemCategoryCode3 = ic3.Code
             LEFT JOIN GANESHSSRETAIL.dbo.ItemCategoryMas4 ic4 ON s.ItemCategoryCode4 = ic4.Code
             LEFT JOIN GANESHSSRETAIL.dbo.ItemCategoryMas6 ic6 ON s.ItemCategoryCode6 = ic6.Code
-            WHERE (s.Cancel = 0 OR s.Cancel IS NULL)
+            WHERE 1 = 1
         """
         params = []
         if d.get("location_code") and d["location_code"] > 0:
@@ -803,10 +804,14 @@ class StickerPrintingReportViewSet(viewsets.ViewSet):
         try:
             with get_mas_connection() as conn:
                 cur = conn.cursor()
-                cur.execute("SELECT LocationCode, LocationName FROM LocationMas WHERE Active=1 ORDER BY LocationName")
-                locations = [{"LocationCode": r[0], "LocationName": r[1]} for r in cur.fetchall()]
-                cur.execute("SELECT DISTINCT EntryType FROM TransactionTypeMas ORDER BY EntryType")
-                entries = [{"Entry": r[0]} for r in cur.fetchall()]
+                cur.execute("SELECT Code, Name FROM LocationMas WHERE ISNULL(Active, 1)=1 ORDER BY Name")
+                locations = [{"LocationCode": int(r[0]), "LocationName": (r[1] or "").strip()} for r in cur.fetchall()]
+                entries = []
+                try:
+                    cur.execute("SELECT DISTINCT EntryType FROM TransactionTypeMas ORDER BY EntryType")
+                    entries = [{"Entry": r[0]} for r in cur.fetchall()]
+                except Exception:
+                    entries = []
                 printers = ["LPT1", "LPT2", "COM1", "COM2", "USB001", "Default"]
                 return Response({"locations": locations, "entries": entries, "printers": printers})
         except Exception as e:

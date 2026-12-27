@@ -499,11 +499,6 @@ export const TOP_MENUS = [
         items: ["Settlement Document Summary", "Un-Settled Sales Bill", "Cashier Wise", "Settlement Bill Copy", "Settlement Sales Report", "Manual Voucher Copy", "Manual Voucher Document/Settlement", "Sales vs Settlement", "Balance Settlement Report", "Settlement Abstraction Report"],
       },
       {
-        label: "Purchase Inward",
-        hasSubmenu: true,
-        items: ["Purchase Inward Doc/Summary"],
-      },
-      {
         label: "LR Reports",
         hasSubmenu: true,
         items: ["LR Entry Report", "LR Issue Report", "LR Receipt Report", "LR Pending Issue Report", "Purchase-LR Comparision"],

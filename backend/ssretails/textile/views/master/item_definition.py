@@ -418,9 +418,26 @@ class ProductMasViewSet(StoredProcedureMasterViewSetMixin, viewsets.ModelViewSet
         data.update(self._fetch_children(instance.id))
         return Response(data)
 
+    def _enforce_fabric_unique_barcode(self, validated_data):
+        it_code = validated_data.get("item_type_code")
+        if not it_code:
+            return
+        try:
+            with connections['default'].cursor() as cur:
+                cur.execute(
+                    "SELECT Name FROM GANESHSSRETAIL.dbo.ItemTypeMas WITH (NOLOCK) WHERE Code = %s",
+                    [int(it_code)],
+                )
+                row = cur.fetchone()
+                if row and (row[0] or "").strip().upper() == "TEXTILE-FABRIC":
+                    validated_data["barcode_type"] = "Unique"
+        except Exception:
+            pass
+
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        self._enforce_fabric_unique_barcode(serializer.validated_data)
         raw_payload = dict(serializer.validated_data)
         # Avoid SPPRODUCTMAS identity insert bug on LocationBasedIncentiveMas; sync cleanly in _sync_children
         serializer.validated_data["incentive_qty_based"] = False
@@ -437,6 +454,7 @@ class ProductMasViewSet(StoredProcedureMasterViewSetMixin, viewsets.ModelViewSet
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
+        self._enforce_fabric_unique_barcode(serializer.validated_data)
         raw_payload = dict(serializer.validated_data)
         serializer.validated_data["incentive_qty_based"] = False
         self.perform_update(serializer)
